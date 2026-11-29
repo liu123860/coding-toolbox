@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec：编程工具箱神器 Beta v0.3（仅 x64）。
+"""PyInstaller spec：计算机人员专业工具箱 Beta v0.3（仅 x64）。
 
 避坑要点（来自调研）：
 - onedir 模式：启动快、杀软误报率低；

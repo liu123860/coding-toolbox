@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+import webbrowser
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -18,7 +19,8 @@ from core.logger import get_logger
 from core.paths import bundle_dir
 from core.registry import ToolRegistry
 from core.updater import fetch_remote_manifest, diff_manifests
-from app.settings_dialog import SettingsDialog
+from core.license import load_saved_license, has_feature
+from app.settings_dialog import SettingsDialog, config_dir, PAY_URL
 
 logger = get_logger(__name__)
 
@@ -40,6 +42,9 @@ class MainWindow(QMainWindow):
         self.downloads = {}       # tool_id -> DownloadWorker
         self.running_tools = {}   # tool_id -> userdata_dir
 
+        # 授权状态：付费增值功能为「批量操作」和「冻结归档」，核心功能始终免费
+        self.lic_ok, self.lic_info = load_saved_license(config_dir(self.cfg))
+
         self._build_ui()
         self._startup_check()
         self._refresh_tables()
@@ -57,8 +62,15 @@ class MainWindow(QMainWindow):
         btn_settings.clicked.connect(self._open_settings)
         btn_update = QPushButton("检查更新")
         btn_update.clicked.connect(self._check_updates)
+        if self.lic_ok:
+            lic_text = "✅ " + self.lic_info.get("label", "已授权")
+        else:
+            lic_text = "🔓 免费版 · 升级"
+        btn_license = QPushButton(lic_text)
+        btn_license.clicked.connect(self._open_license)
         top.addWidget(QLabel("搜索："))
         top.addWidget(self.search, 1)
+        top.addWidget(btn_license)
         top.addWidget(btn_settings)
         top.addWidget(btn_update)
         layout.addLayout(top)
@@ -199,6 +211,18 @@ class MainWindow(QMainWindow):
         tools = self._selected_tools()
         if not tools:
             QMessageBox.information(self, "提示", "请先在列表中选中工具（可 Ctrl/Shift 多选）。")
+            return
+        # 批量操作（一次选中 2 个及以上）属于付费增值功能（青铜及以上）
+        batch_ok = self.lic_ok and has_feature(self.lic_info.get("rank", 0), "batch")
+        if len(tools) > 1 and not batch_ok:
+            ret = QMessageBox.question(
+                self, "批量操作需授权",
+                "免费版每次只能启动 / 下载 1 个工具。\n\n"
+                "「批量操作」（一次多选同时启动/下载）属于付费增值功能（青铜 VIP 及以上）。\n"
+                "是否前往官网付费页了解详情？",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if ret == QMessageBox.Yes:
+                webbrowser.open(PAY_URL)
             return
         launched, started_dl, opened, errors = [], [], [], []
         for tool in tools:
@@ -353,9 +377,29 @@ class MainWindow(QMainWindow):
                 if url:
                     QDesktopServices.openUrl(QUrl(url))
 
+    def _open_license(self):
+        """打开授权管理，关闭后刷新授权状态和界面。"""
+        from app.settings_dialog import LicenseDialog
+        dlg = LicenseDialog(self.cfg, self)
+        dlg.exec()
+        self._reload_license()
+
+    def _reload_license(self):
+        """重新读取授权状态并刷新标题按钮文字。"""
+        self.lic_ok, self.lic_info = load_saved_license(config_dir(self.cfg))
+        # 找到顶部授权按钮并更新文字
+        for child in self.findChildren(QPushButton):
+            t = child.text()
+            if "免费版" in t or "已授权" in t or "VIP" in t or t.startswith("✅"):
+                child.setText("✅ " + self.lic_info.get("label", "已授权") if self.lic_ok
+                              else "🔓 免费版 · 升级")
+                break
+        self._refresh_tables()
+
     def _open_settings(self):
         dlg = SettingsDialog(self.cfg, self)
         if dlg.exec():
+            self._reload_license()
             self._startup_check()
             self._refresh_tables()
 
@@ -383,14 +427,26 @@ class MainWindow(QMainWindow):
         for tool_id, userdata_dir in list(self.running_tools.items()):
             tool = self.registry.get(tool_id)
             name = tool.get("name", tool_id)
-            ret = QMessageBox.question(
-                self, "退出处理",
-                f"工具「{name}」本次运行已结束。\n是否将其用户数据冻结压缩到归档目录？",
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
-            if ret == QMessageBox.Yes:
-                zip_path = freeze_userdata(tool_id, userdata_dir, archive_dir)
-                if zip_path:
-                    QMessageBox.information(self, "冻结完成", f"用户数据已归档：\n{zip_path}")
+            # 冻结归档属于付费增值功能（星耀及以上）
+            freeze_ok = self.lic_ok and has_feature(self.lic_info.get("rank", 0), "freeze")
+            if not freeze_ok:
+                ret_freeze = QMessageBox.question(
+                    self, "冻结归档需授权",
+                    f"工具「{name}」本次运行已结束。\n\n"
+                    "「退出冻结归档」属于付费增值功能（星耀 VIP 及以上），当前未解锁。\n"
+                    "是否前往官网付费页了解详情？",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+                if ret_freeze == QMessageBox.Yes:
+                    webbrowser.open(PAY_URL)
+            else:
+                ret = QMessageBox.question(
+                    self, "退出处理",
+                    f"工具「{name}」本次运行已结束。\n是否将其用户数据冻结压缩到归档目录？",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+                if ret == QMessageBox.Yes:
+                    zip_path = freeze_userdata(tool_id, userdata_dir, archive_dir)
+                    if zip_path:
+                        QMessageBox.information(self, "冻结完成", f"用户数据已归档：\n{zip_path}")
 
             ret2 = QMessageBox.question(
                 self, "退出处理",

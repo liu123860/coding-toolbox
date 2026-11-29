@@ -1,11 +1,11 @@
 ; ============================================================
-; 编程工具箱神器 Beta v0.3 - Inno Setup 安装脚本（仅 x64）
+; 计算机人员专业工具箱 Beta v0.3 - Inno Setup 安装脚本（仅 x64）
 ; v0.3：内置工具 30 个；工具库 130 个；设置可调档位 30/50/60/80/100/130
 ; 编译：ISCC.exe toolbox-x64.iss
 ; 说明：脚本为 UTF-8 编码；中文语言文件为 UTF-8 BOM，放在项目内 Languages\
 ; ============================================================
 
-#define MyAppName "编程工具箱神器"
+#define MyAppName "计算机人员专业工具箱"
 #define MyAppVersion "0.3.0"
 #define MyAppPublisher "ToolboxAlpha"
 #define MyAppExeName "ToolboxApp.exe"
@@ -20,7 +20,7 @@ AppVerName={#MyAppName} Beta v0.3
 AppPublisher={#MyAppPublisher}
 VersionInfoVersion={#MyAppVersion}.0
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=编程工具箱神器安装程序（开发人员的工具集与运行环境）
+VersionInfoDescription=计算机人员专业工具箱安装程序（开发人员的工具集与运行环境）
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=(C) 2026 ToolboxAlpha
