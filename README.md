@@ -41,7 +41,7 @@
 
 ## 下载安装包（Beta v0.3，x64）
 
-- **GitHub Release**（直接下载）：[计算机人员专业工具箱 Beta v0.3](https://github.com/liu123860/coding-toolbox/releases/tag/Beta-v0.3)
+- **GitHub Release**（点击直接下载）：[计算机人员专业工具箱 Beta v0.3](https://github.com/liu123860/coding-toolbox/releases/download/Beta-v0.3/-Beta-v0.3-x64-Setup.exe)
 - **官网短链**：https://v.gd/tHAYou
 - 文件名：`编程工具箱神器-Beta-v0.3-x64-Setup.exe`（历史文件名，内容为本产品）
 - 大小：549,707,401 字节（525MB），Inno Setup 制作，仅 x64
