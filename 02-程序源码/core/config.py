@@ -51,6 +51,15 @@ class ConfigManager:
         for key, val in defaults.items():
             if not self.config.get(key):
                 self.config[key] = val
+        # 启动时自动补齐默认目录；旧安装包缺少预留目录时无需用户手动创建。
+        # 创建失败不在这里抛错，仍由 check_directories() 给出明确报错。
+        for key in DIR_KEYS:
+            path = self.config.get(key, "")
+            if path:
+                try:
+                    os.makedirs(path, exist_ok=True)
+                except OSError:
+                    pass
         # 内置应用数量校验：非法值回落到 130（默认展示全部工具）
         if self.config.get("tier") not in TIER_OPTIONS:
             self.config["tier"] = 130

@@ -49,6 +49,13 @@ SetupLogging=yes
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl"
 
+; ---- 默认目录 ----
+; 安装时即创建三个预留目录；uninsneveruninstall 保留用户数据
+[Dirs]
+Name: "{app}\toolbox"; Flags: uninsneveruninstall
+Name: "{app}\toolbox\downloads"; Flags: uninsneveruninstall
+Name: "{app}\toolbox\archives"; Flags: uninsneveruninstall
+
 ; ---- 安装内容 ----
 ; 注意：DestDir={app}\builtin 与 tools.json 中 builtin_path 前缀一致，
 ; 且与 core.paths.app_root()（exe 所在目录）解析出的路径对齐。
