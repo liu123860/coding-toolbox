@@ -6,7 +6,7 @@
     {"tier": "bronze|silver|diamond", "exp": "YYYY-MM-DD", "mid": "<机器码哈希>", "nonce": "..."}
 - sig 为发布者用 RSA-2048 私钥对 payload 字节的 SHA256 摘要签名（PKCS#1 v1.5）。
 - 本地验证：pow(int(sig), e, n) 还原编码摘要，与 payload 的 SHA256 比对。
-- 机器码绑定：激活码与本机机器码必须一致，防止一瓶多机传播。
+- 机器码绑定：激活码与本机机器码必须一致，防止一码多机传播。
 
 付费功能（商业授权）范围见 COMMERCIAL.md；核心功能始终免费可用。
 """
