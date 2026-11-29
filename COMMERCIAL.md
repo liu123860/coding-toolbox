@@ -30,7 +30,7 @@
 
 ## 三、授权等级与价格
 
-沿用主官网统一 VIP 三档（在官网付费页购买，非软件内购）。付费页：<https://wbapp-0cphyy4av7cniek0tqfa7p.app.workbuddy.host/coding-toolbox?sharecode=VGJOJIU7CY>。**价格以主官网价目页实时显示为准**，管理员调整或每月自动分析会更新价格，本文档不写死金额。
+沿用统一 VIP 三档命名（青铜 / 星耀 / 钻石），非软件内购；购买与发码方式见工具箱独立官网授权说明：<https://v.gd/tHAYou#license>。**价格以作者公布为准**，本文档不写死金额。
 
 | 等级 | 解锁 |
 |---|---|

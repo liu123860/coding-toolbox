@@ -17,8 +17,8 @@ from core.license import (
 
 logger = get_logger(__name__)
 
-# 官网付费页地址（主官网产品/授权说明页；使用当前可用的平台临时域名）
-PAY_URL = "https://wbapp-0cphyy4av7cniek0tqfa7p.app.workbuddy.host/coding-toolbox?sharecode=VGJOJIU7CY"
+# 授权说明页地址（工具箱独立官网）
+PAY_URL = "https://v.gd/tHAYou#license"
 
 
 def config_dir(cfg: ConfigManager) -> str:
