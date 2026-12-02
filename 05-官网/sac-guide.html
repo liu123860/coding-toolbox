@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能应用控制设置教程 - 计算机人员专业工具箱</title>
+<meta name="description" content="计算机人员专业工具箱：Windows 11 智能应用控制（SAC）拦截错误码 4551 的详细处理教程，包含评估模式与关闭模式的操作步骤及恢复方法。">
+<style>
+  :root {
+    --color-primary: #1a5fb4;
+    --color-primary-dark: #124a8f;
+    --color-bg: #f6f8fb;
+    --color-card: #ffffff;
+    --color-text: #24292f;
+    --color-text-secondary: #57606a;
+    --color-border: #d0d7de;
+    --color-accent: #2da44e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--color-bg); color: var(--color-text); line-height: 1.75;
+  }
+  .container { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  header { background: var(--color-card); border-bottom: 1px solid var(--color-border); }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+  .logo { font-size: 19px; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+  .nav-links a { color: var(--color-text-secondary); text-decoration: none; font-size: 14.5px; }
+  .nav-links a:hover { color: var(--color-primary); }
+  main { padding: 40px 0 64px; }
+  h1 { font-size: 30px; margin-bottom: 10px; }
+  .lead { color: var(--color-text-secondary); font-size: 15px; margin-bottom: 28px; }
+  .card {
+    background: var(--color-card); border: 1px solid var(--color-border);
+    border-radius: 12px; padding: 26px 28px; margin-bottom: 18px;
+  }
+  h2 { font-size: 20px; color: var(--color-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
+  h3 { font-size: 16px; margin: 18px 0 6px; }
+  p, li { font-size: 14.5px; color: var(--color-text); }
+  ol, ul { margin: 8px 0 8px 22px; }
+  li { margin: 5px 0; }
+  code {
+    font-family: Consolas, "Courier New", monospace; background: #eef2f6;
+    border: 1px solid var(--color-border); border-radius: 4px; padding: 1px 6px; font-size: 13.5px;
+  }
+  a { color: var(--color-primary); }
+  .warn {
+    background: #fff8c5; border: 1px solid #eac54f; border-radius: 8px;
+    padding: 14px 18px; margin: 14px 0; font-size: 14px; color: #574c00;
+  }
+  .tip {
+    background: #ddf4ff; border: 1px solid #b6e3ff; border-radius: 8px;
+    padding: 14px 18px; margin: 14px 0; font-size: 14px; color: #0a4d7a;
+  }
+  .steps { counter-reset: step; }
+  .steps li { margin: 8px 0; }
+  footer { background: #24292f; color: #8b949e; text-align: center; padding: 26px 0; font-size: 13px; }
+  footer a { color: #8b949e; }
+  @media (max-width: 640px) {
+    .container { padding: 0 16px; }
+    h1 { font-size: 24px; }
+    .nav { flex-direction: column; gap: 8px; }
+    .card { padding: 20px 18px; }
+    .lead { font-size: 14px; }
+  }
+  .container, .card, .warn, .tip { overflow-wrap: break-word; word-break: break-word; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="logo" href="index.html">🧰 计算机人员专业工具箱</a>
+    <nav class="nav-links"><a href="index.html#download">← 返回下载页</a></nav>
+  </div>
+</header>
+
+<main>
+<div class="container">
+  <h1>Windows 11 智能应用控制（SAC）设置教程</h1>
+  <p class="lead">适用于安装或启动时出现「应用程序控制策略已阻止此文件」、错误码 <code>4551</code> 的情况。全文按步骤操作，完成后请按本文最后一节把设置调回去。</p>
+
+  <div class="card">
+    <h2>一、为什么会被拦截</h2>
+    <p>本软件使用个人打包工具制作，<strong>未购买商业代码签名证书</strong>。Windows 11 的「智能应用控制」（Smart App Control，简称 SAC）在「开启」状态下会拦截没有有效签名的程序，于是出现错误码 4551。这不是安装包损坏，也不是病毒——可用官网下载区提供的 SHA256 校验安装包完整性。</p>
+    <p>注意区分两种提示：</p>
+    <ul>
+      <li><strong>SmartScreen「未知发布者」</strong>：点「更多信息 → 仍要运行」即可，无需改系统设置。</li>
+      <li><strong>「应用程序控制策略已阻止此文件」/ 4551</strong>：属于 SAC 拦截，没有「仍要运行」按钮，需按本教程临时调整 SAC 模式。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>二、方法一：临时切到「评估模式」（优先尝试）</h2>
+    <p>评估模式下 Windows 不拦截任何程序，适合安装和首次启动未被信任的软件。</p>
+    <ol class="steps">
+      <li>打开 <strong>Windows 安全中心</strong>（开始菜单搜索「Windows 安全中心」，或按 <code>Win + I</code> → 隐私和安全性 → Windows 安全中心）。</li>
+      <li>进入 <strong>应用和浏览器控制</strong>。</li>
+      <li>点击 <strong>智能应用控制</strong> → <strong>智能应用控制设置</strong>。</li>
+      <li>选择 <strong>评估模式</strong>。系统会提示该模式不拦截应用，确认即可。</li>
+      <li>重新运行安装包，完成安装，并<strong>首次启动软件</strong>确认正常进入主窗口。</li>
+      <li>回到同一设置页面，把 SAC <strong>调回「开启」</strong>（方法见第四节）。</li>
+    </ol>
+    <div class="warn">
+      ⚠️ 重要：微软官方说明，评估完成后、或手动开启/关闭过 SAC 后，通常<strong>无法再回到评估模式</strong>（除非重装或重置 Windows）。因此评估模式一般只有一次机会；若你的系统已不再提供该选项，请直接用方法二。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>三、方法二：临时「关闭」智能应用控制</h2>
+    <p>若「评估模式」不可选，或已评估完成，则临时关闭 SAC：</p>
+    <ol class="steps">
+      <li>打开 <strong>Windows 安全中心</strong> → <strong>应用和浏览器控制</strong> → <strong>智能应用控制</strong> → <strong>智能应用控制设置</strong>。</li>
+      <li>选择 <strong>关</strong>（关闭智能应用控制）。</li>
+      <li>重新运行安装包，完成安装，并<strong>首次启动软件</strong>确认正常。</li>
+      <li>用完/装完后按第四节把设置<strong>调回去</strong>。</li>
+    </ol>
+    <div class="warn">
+      ⚠️ 重要：在较早的 Windows 11 版本中，手动关闭 SAC 后<strong>在本系统内可能无法重新开启</strong>，只能重装或重置 Windows 才能恢复。微软已在 Insider Build 26220.7070 及后续版本放宽为可随时开关。<strong>请以你电脑上设置页实际显示的选项为准</strong>：若关闭后没有「开启」选项，且你介意这一点，请不要关闭，改用方法一或联系作者获取签名版本。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>四、装完 / 用完后如何调回去</h2>
+    <ol class="steps">
+      <li>再次打开 <strong>Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置</strong>。</li>
+      <li>若处于「评估模式」或「关」，选择 <strong>开启</strong>，让系统恢复原本的保护状态。</li>
+      <li>如设置项显示为灰色或没有「开启」选项，说明当前系统版本不允许直接恢复，按上文提示处理；可查看 <code>设置 → 系统 → 系统信息 → Windows 规格</code> 中的版本号确认。</li>
+    </ol>
+    <div class="tip">
+      💡 软件安装好后，SAC 不会再拦截已放行的程序；如果调回「开启」后某个内置工具仍被拦，说明该工具也未签名，可重复本教程或保持评估/关闭状态（注意上文限制）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>五、默认目录说明</h2>
+    <p>安装程序会在程序目录下创建 <code>toolbox/</code>、<code>toolbox/downloads/</code>、<code>toolbox/archives/</code> 三个目录；即使被删除，软件启动时也会自动补齐，<strong>无需手动创建</strong>。若软件提示目录不可读写，请检查安装目录权限或以管理员身份运行一次。</p>
+  </div>
+
+  <div class="card">
+    <h2>六、仍无法解决怎么办</h2>
+    <ul>
+      <li>先用官网 SHA256 校验安装包是否完整。</li>
+      <li>确认拦截提示确为「应用程序控制策略已阻止此文件」/ 4551，而不是 SmartScreen 或杀毒软件提示。</li>
+      <li>改完 SAC 模式后重启一次电脑再试。</li>
+      <li>通过 GitHub 仓库 <a href="https://github.com/liu123860/coding-toolbox" target="_blank" rel="noopener">github.com/liu123860/coding-toolbox</a> 提交 Issue，附上系统版本号和截图。</li>
+    </ul>
+    <p style="margin-top:16px;"><a href="index.html#download">← 返回下载页</a></p>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>🧰 计算机人员专业工具箱 ｜ 核心开源免费 · 增值功能需授权</p>
+    <p style="margin-top:6px;"><a href="index.html">返回官网首页</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
