@@ -63,7 +63,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    version="build/version.txt",  # 完整版本信息，降低误报
+    version="version.txt",  # 完整版本信息（随仓库提供，避免 build 清理后丢失）
 )
 
 coll = COLLECT(
