@@ -59,7 +59,7 @@ class LicenseDialog(QDialog):
         mid_layout.addWidget(btn_copy)
         mid_layout.addStretch(1)
         layout.addLayout(mid_layout)
-        hint = QLabel("开通增值功能：复制本机机器码 → 官网付费页填写机器码与微信信息 → 付款 → 管理员核对批准后，软件启动联网自动开通。")
+        hint = QLabel("开通增值功能：复制本机机器码 → 官网付费页填写机器码与微信信息 → 付款 → 管理员核对批准后，软件启动联网自动开通。若已批准但软件未显示，请重启软件让它重新联网检测。")
         hint.setStyleSheet("color:#57606a; font-size:12px;")
         layout.addWidget(hint)
 
@@ -104,7 +104,8 @@ class LicenseDialog(QDialog):
         else:
             self.status_label.setText(
                 "⚠️ 未开通增值功能（免费版）：130 个工具全部可见、单个启动/下载、更新检查、目录管理、退出冻结归档均免费。\n"
-                "唯一付费增值功能：批量操作（多选同时启动/下载）。在官网付费页提交机器码与微信信息，管理员核对批准后联网自动开通。"
+                "唯一付费增值功能：批量操作（多选同时启动/下载）。在官网付费页提交机器码与微信信息，管理员核对批准后联网自动开通。\n"
+                "若已批准但软件未显示，请重启软件让它重新联网检测。"
             )
 
     def _activate(self):
