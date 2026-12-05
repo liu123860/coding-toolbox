@@ -1,4 +1,4 @@
-# 编程工具箱神器 Alpha v0.1 测试报告
+# 计算机人员专业工具箱神器 Alpha v0.1 测试报告
 
 测试日期：2026-11-14
 
@@ -7,7 +7,7 @@
 本机默认 `python` 是 3.14（PySide6 尚无 cp314 wheel），请使用 Python 3.13 启动：
 
 ```
-cd "F:\作品文件\ai制作的项目\编程工具箱神器\02-程序源码"
+cd "F:\作品文件\ai制作的项目\计算机人员专业工具箱神器\02-程序源码"
 "C:\Users\刘\.workbuddy\binaries\python\versions\3.13.12\python.exe" -m app.main
 ```
 
@@ -36,4 +36,4 @@ cd "F:\作品文件\ai制作的项目\编程工具箱神器\02-程序源码"
 
 ## 四、运行日志位置
 
-`L:\编程工具箱神器_备份与日志\logs\YYYY-MM\YYYY-MM-DD.log`
+`L:\计算机人员专业工具箱神器_备份与日志\logs\YYYY-MM\YYYY-MM-DD.log`

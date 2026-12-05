@@ -1,9 +1,9 @@
-# 编程工具箱神器 Beta v0.2 — 测试报告
+# 计算机人员专业工具箱神器 Beta v0.2 — 测试报告
 
 - 测试日期：2026-11-19
 - 测试环境：Windows 11 x64 / Python 3.13.14 x64 / PySide6 6.12.0 / PyInstaller 6.22.3 / Inno Setup 6.7.4
-- 构建根目录：`F:\作品文件\ai制作的项目\编程工具箱神器`
-- 备份与日志根目录：`L:\WorkBuddy临时文件\编程工具箱神器`（按用户要求统一归拢）
+- 构建根目录：`F:\作品文件\ai制作的项目\计算机人员专业工具箱神器`
+- 备份与日志根目录：`L:\WorkBuddy临时文件\计算机人员专业工具箱神器`（按用户要求统一归拢）
 
 ## 一、内置工具获取与展开（5/5 通过）
 
@@ -52,9 +52,9 @@
 - 脚本：`04-安装包\toolbox-x64.iss`（仅 x64，符合用户「不做 32 位」要求）
 - 修复项：AppId 改为合法 GUID；中文语言文件改为项目内自带（UTF-8 BOM）；`Compression=lzma2/normal`、`SolidCompression=no` 以控制 1.1GB 载荷的构建耗时；`DestDir={app}\builtin` 与清单路径对齐。
 - 架构声明：`ArchitecturesAllowed=x64compatible`、`ArchitecturesInstallIn64BitMode=x64compatible`（避免装进 Program Files (x86)）。
-- 构建结果：成功（191.8 秒），产物 `04-安装包\output\编程工具箱神器-Beta-v0.2-x64-Setup.exe`，342MB。
+- 构建结果：成功（191.8 秒），产物 `04-安装包\output\计算机人员专业工具箱神器-Beta-v0.2-x64-Setup.exe`，342MB。
 - SHA256：`62b92c3be85c1d3bb440e1c9722592622d55ec8bc64b5ce62a2216afc0318a56`（已填入官网下载页）。
-- 版本信息已写入安装包（ProductName=编程工具箱神器 / FileVersion=0.2.0.0 / CompanyName=ToolboxAlpha）。
+- 版本信息已写入安装包（ProductName=计算机人员专业工具箱神器 / FileVersion=0.2.0.0 / CompanyName=ToolboxAlpha）。
 - 静默安装实测：本机 SAC 拦截安装程序加载临时文件（代码完整性事件 3077/3033，18:05:17），安装未落地——与第五节同一系统策略所致，非安装包缺陷。在关闭 SAC 或已签名的机器上可正常安装。
 
 ## 七、结论

@@ -1,4 +1,4 @@
-"""计算机人员专业工具箱 Beta v0.3 —— 程序入口。"""
+"""计算机人员专业工具箱神器 Beta v0.3 —— 程序入口。"""
 import os
 import sys
 
@@ -26,13 +26,13 @@ def find_icon():
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("计算机人员专业工具箱")
+    app.setApplicationName("计算机人员专业工具箱神器")
     app.setOrganizationName("ToolboxAlpha")
     icon_path = find_icon()
     if icon_path:
         app.setWindowIcon(QIcon(icon_path))
     logger = get_logger("toolbox.main")
-    logger.info("=== 计算机人员专业工具箱 Beta v0.3 启动 ===")
+    logger.info("=== 计算机人员专业工具箱神器 Beta v0.3 启动 ===")
     window = MainWindow()
     window.show()
     sys.exit(app.exec())

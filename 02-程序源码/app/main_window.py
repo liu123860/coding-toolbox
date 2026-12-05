@@ -26,7 +26,7 @@ logger = get_logger(__name__)
 
 BASE_DIR = bundle_dir()
 VERSION = "Beta v0.3"
-APP_NAME = "计算机人员专业工具箱"
+APP_NAME = "计算机人员专业工具箱神器"
 # 视为「可直接下载的文件」的扩展名；其余 download_url 视为网页，用浏览器打开
 FILE_EXT = (".exe", ".zip", ".msi", ".7z", ".rar", ".tar.gz", ".dmg", ".pkg")
 

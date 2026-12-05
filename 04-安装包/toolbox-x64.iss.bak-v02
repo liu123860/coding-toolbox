@@ -1,10 +1,10 @@
 ; ============================================================
-; 编程工具箱神器 Beta v0.2 - Inno Setup 安装脚本（仅 x64）
+; 计算机人员专业工具箱神器 Beta v0.2 - Inno Setup 安装脚本（仅 x64）
 ; 编译：ISCC.exe toolbox-x64.iss
 ; 说明：脚本为 UTF-8 编码；中文语言文件为 UTF-8 BOM，放在项目内 Languages\
 ; ============================================================
 
-#define MyAppName "编程工具箱神器"
+#define MyAppName "计算机人员专业工具箱神器"
 #define MyAppVersion "0.2.0"
 #define MyAppPublisher "ToolboxAlpha"
 #define MyAppExeName "ToolboxApp.exe"
@@ -19,7 +19,7 @@ AppVerName={#MyAppName} Beta v{#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 VersionInfoVersion={#MyAppVersion}.0
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=编程工具箱神器安装程序（开发人员的工具集与运行环境）
+VersionInfoDescription=计算机人员专业工具箱神器安装程序（开发人员的工具集与运行环境）
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=(C) 2026 ToolboxAlpha
@@ -37,7 +37,7 @@ PrivilegesRequired=lowest
 
 ; ---- 输出 ----
 OutputDir=output
-OutputBaseFilename=编程工具箱神器-Beta-v0.2-x64-Setup
+OutputBaseFilename=计算机人员专业工具箱神器-Beta-v0.2-x64-Setup
 ; 1.1GB 内容用 max 压缩过慢，采用较快的 normal 档（安装包仍显著小于原始体积）
 Compression=lzma2/normal
 SolidCompression=no

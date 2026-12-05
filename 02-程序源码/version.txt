@@ -16,12 +16,12 @@ VSVersionInfo(
       StringTable(
         '040904B0',
         [StringStruct('CompanyName', 'ToolboxAlpha'),
-        StringStruct('FileDescription', '计算机人员专业工具箱 Beta v0.3（x64）'),
+        StringStruct('FileDescription', '计算机人员专业工具箱神器 Beta v0.3（x64）'),
         StringStruct('FileVersion', '0.3.0.0'),
         StringStruct('InternalName', 'ToolboxApp'),
         StringStruct('LegalCopyright', '(C) 2026 ToolboxAlpha'),
         StringStruct('OriginalFilename', 'ToolboxApp.exe'),
-        StringStruct('ProductName', '计算机人员专业工具箱'),
+        StringStruct('ProductName', '计算机人员专业工具箱神器'),
         StringStruct('ProductVersion', '0.3.0.0')])
       ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

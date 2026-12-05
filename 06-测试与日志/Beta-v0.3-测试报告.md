@@ -1,9 +1,9 @@
-# 编程工具箱神器 Beta v0.3 — 测试报告
+# 计算机人员专业工具箱神器 Beta v0.3 — 测试报告
 
 - 测试日期：2026-11-19
 - 测试环境：Windows 11 x64 / Python 3.13（64 位）/ PySide6 6.12.0 / PyInstaller 6.22.3 / Inno Setup 6.7.4
-- 构建根目录：`F:\作品文件\ai制作的项目\编程工具箱神器`
-- 备份与日志根目录：`L:\WorkBuddy临时文件\编程工具箱神器`
+- 构建根目录：`F:\作品文件\ai制作的项目\计算机人员专业工具箱神器`
+- 备份与日志根目录：`L:\WorkBuddy临时文件\计算机人员专业工具箱神器`
 
 ## 一、本次复检发现并修复的问题（对应用户「一个字不差」要求）
 
@@ -62,8 +62,8 @@
 
 - PyInstaller onedir 打包成功，产物 117MB；`qwindows.dll`、`Qt6Core.dll` 均在正确位置；tools.json（52KB / 130 工具）已打入 `_internal/data/`。
 - 规避工具批量删除策略：不用 `--clean`，旧产物改名后重建。
-- Inno Setup 编译成功（254 秒），产物 `04-安装包\output\编程工具箱神器-Beta-v0.3-x64-Setup.exe`，525MB。
-  - 版本信息已写入：ProductName=编程工具箱神器 / FileVersion=0.3.0.0 / CompanyName=ToolboxAlpha。
+- Inno Setup 编译成功（254 秒），产物 `04-安装包\output\计算机人员专业工具箱神器-Beta-v0.3-x64-Setup.exe`，525MB。
+  - 版本信息已写入：ProductName=计算机人员专业工具箱神器 / FileVersion=0.3.0.0 / CompanyName=ToolboxAlpha。
   - 架构声明：`ArchitecturesAllowed=x64compatible`、`ArchitecturesInstallIn64BitMode=x64compatible`（仅 x64，符合用户要求）。
 - SHA256：`f8a8c51bcf7fb50584066a03686e00f05aa6ee13961357a45cee7d7b6dfb7ce1`（已填官网）。
 
