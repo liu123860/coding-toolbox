@@ -41,7 +41,7 @@ PrivilegesRequired=lowest
 
 ; ---- 输出 ----
 OutputDir=output
-OutputBaseFilename=编程工具箱神器-Beta-v0.3-x64-Setup
+OutputBaseFilename=Toolbox-Beta-v0.3-x64-Setup
 ; 内置 30 个工具（约 1.5GB 载荷），用较快的 normal 压缩档控制构建耗时
 Compression=lzma2/normal
 SolidCompression=no

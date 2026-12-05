@@ -41,11 +41,11 @@
 
 ## 下载安装包（Beta v0.3，x64）
 
-- **GitHub Release**（点击直接下载）：[计算机人员专业工具箱 Beta v0.3](https://github.com/liu123860/coding-toolbox/releases/download/Beta-v0.3/-Beta-v0.3-x64-Setup.exe)
+- **GitHub Release**（点击直接下载）：[计算机人员专业工具箱 Beta v0.3](https://github.com/liu123860/coding-toolbox/releases/download/Beta-v0.3/Toolbox-Beta-v0.3-x64-Setup.exe)
 - **官网短链**：https://v.gd/tHAYou
-- 文件名：`编程工具箱神器-Beta-v0.3-x64-Setup.exe`（历史文件名，内容为本产品）
-- 大小：549,707,401 字节（525MB），Inno Setup 制作，仅 x64
-- SHA256：`f8a8c51bcf7fb50584066a03686e00f05aa6ee13961357a45cee7d7b6dfb7ce1`
+- 文件名：`Toolbox-Beta-v0.3-x64-Setup.exe`
+- 大小：550,090,278 字节（525MB），Inno Setup 制作，仅 x64；含应用图标与安装时自动创建三个默认目录。
+- SHA256：`8f43d53258b93fb1989f762d897ca59d1e57089fb72c0209ede69e062ddfa32f`
 - 未签名：SmartScreen 提示「未知发布者」属正常，选「更多信息 → 仍要运行」，可用 SHA256 校验完整性。
 - Windows 11 智能应用控制（SAC）：若安装或启动提示「应用程序控制策略已阻止此文件」或错误码 4551，需临时把智能应用控制改为「评估模式」或「关闭」，安装并首次启动完成后再调回「开启」。评估模式用过后通常无法再切回，部分新版系统支持随时开关，请以 Windows 实际可选项为准。**完整图文步骤见官网教程页** [`05-官网/sac-guide.html`](05-官网/sac-guide.html)（线上：https://coding-toolbox.app.workbuddy.host/sac-guide.html?sharecode=KMF43KSXC3 ）。
 - 默认目录：安装时会自动创建 `toolbox/`、`toolbox/downloads/`、`toolbox/archives/`；即使目录被删除，软件启动时也会自动补齐，无需手动创建。
