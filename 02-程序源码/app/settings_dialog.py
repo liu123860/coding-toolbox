@@ -59,7 +59,7 @@ class LicenseDialog(QDialog):
         mid_layout.addWidget(btn_copy)
         mid_layout.addStretch(1)
         layout.addLayout(mid_layout)
-        hint = QLabel("购买激活码时请把机器码发给作者；一个激活码仅绑定一台电脑。")
+        hint = QLabel("开通增值功能：复制本机机器码 → 官网付费页填写机器码与微信信息 → 付款 → 管理员核对批准后，软件启动联网自动开通。")
         hint.setStyleSheet("color:#57606a; font-size:12px;")
         layout.addWidget(hint)
 
@@ -90,7 +90,8 @@ class LicenseDialog(QDialog):
         QMessageBox.information(self, "已复制", "机器码已复制到剪贴板。")
 
     def _refresh_status(self):
-        ok, info = load_saved_license(config_dir(self.cfg))
+        from core.license import effective_license
+        ok, info = effective_license(config_dir(self.cfg))
         if ok:
             rank = info.get("rank", 0)
             unlocked = [FEATURE_LABEL[f] for f in FEATURE_MIN_RANK
@@ -102,8 +103,8 @@ class LicenseDialog(QDialog):
             )
         else:
             self.status_label.setText(
-                "⚠️ 未激活（免费版）：130 个工具全部可见、单个启动/下载、更新检查、目录管理均免费。\n"
-                "付费增值功能：批量操作（多选同时启动/下载）、退出冻结归档。"
+                "⚠️ 未开通增值功能（免费版）：130 个工具全部可见、单个启动/下载、更新检查、目录管理、退出冻结归档均免费。\n"
+                "唯一付费增值功能：批量操作（多选同时启动/下载）。在官网付费页提交机器码与微信信息，管理员核对批准后联网自动开通。"
             )
 
     def _activate(self):

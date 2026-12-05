@@ -28,10 +28,10 @@ TIER_RANK = {"free": 0, "bronze": 1, "silver": 2, "diamond": 3}
 TIER_LABEL = {"bronze": "青铜 VIP", "silver": "星耀 VIP", "diamond": "钻石 VIP"}
 # 付费增值功能 -> 所需最低等级 rank
 FEATURE_MIN_RANK = {
-    "batch": 1,     # 批量操作（多选同时启动/下载）：青铜及以上
-    "freeze": 2,    # 退出冻结归档：星耀及以上
+    "batch": 1,     # 批量操作（多选同时启动/下载）：青铜及以上（唯一付费增值功能）
+    # 退出冻结归档已改为免费功能，不再需要授权
 }
-FEATURE_LABEL = {"batch": "批量操作", "freeze": "退出冻结归档"}
+FEATURE_LABEL = {"batch": "批量操作"}
 
 
 def has_feature(rank, feature):
@@ -142,4 +142,53 @@ def save_license(cfg_dir, code):
         f.write(code.strip())
     return True, info
 
+# ============ 联网授权查询（云端批准状态） ============
+# 官网付费申请经管理员批准后，软件每次启动用本机机器码联网查询，
+# 云端返回 approved + 等级即开通对应增值功能；网络异常时静默回退到本地激活码。
+CLOUD_ENDPOINT = "https://coding-toolbox.app.workbuddy.host"
+CLOUD_ACCESS_KEY = "wbpk_UN1wrzczmKoQKQ3LlRmSyJ_z6IVdlogFgfQK1fTCBv0LkUmtQd6g7SQ"
+CLOUD_RPC = "/.cloud/database/rest/rpc/check_license"
 
+
+def check_cloud_license(mid=None):
+    """联网查询云端批准状态，返回 (ok, info)。不抛异常，失败返回 (False, reason)。"""
+    import urllib.request
+    import urllib.error
+    mid = mid or machine_id()
+    try:
+        body = json.dumps({"p_machine_code": mid}).encode("utf-8")
+        req = urllib.request.Request(
+            CLOUD_ENDPOINT + CLOUD_RPC,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "x-wb-webapp-access-key": CLOUD_ACCESS_KEY,
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8")
+        rows = json.loads(raw) if raw.strip() else []
+        if isinstance(rows, list) and rows:
+            row = rows[0]
+            status = str(row.get("status", "")).lower()
+            tier = row.get("tier", "bronze")
+            if status == "approved" and tier in TIER_RANK:
+                return True, {
+                    "tier": tier,
+                    "label": TIER_LABEL.get(tier, tier) + "（联网批准）",
+                    "exp": "云端批准",
+                    "rank": TIER_RANK[tier],
+                    "source": "cloud",
+                }
+        return False, {"reason": "云端未批准或申请待审核"}
+    except Exception as e:
+        return False, {"reason": "联网查询失败：%s" % e}
+
+
+def effective_license(cfg_dir):
+    """综合授权状态：优先联网批准，未批准/失败时回退本地激活码。"""
+    ok, info = check_cloud_license()
+    if ok:
+        return ok, info
+    return load_saved_license(cfg_dir)

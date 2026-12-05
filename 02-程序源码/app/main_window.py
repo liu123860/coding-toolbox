@@ -19,7 +19,7 @@ from core.logger import get_logger
 from core.paths import bundle_dir
 from core.registry import ToolRegistry
 from core.updater import fetch_remote_manifest, diff_manifests
-from core.license import load_saved_license, has_feature
+from core.license import effective_license, has_feature
 from app.settings_dialog import SettingsDialog, config_dir, PAY_URL
 
 logger = get_logger(__name__)
@@ -51,7 +51,7 @@ class MainWindow(QMainWindow):
         self.running_tools = {}   # tool_id -> userdata_dir
 
         # 授权状态：付费增值功能为「批量操作」和「冻结归档」，核心功能始终免费
-        self.lic_ok, self.lic_info = load_saved_license(config_dir(self.cfg))
+        self.lic_ok, self.lic_info = effective_license(config_dir(self.cfg))
 
         self._build_ui()
         self._startup_check()
@@ -394,7 +394,7 @@ class MainWindow(QMainWindow):
 
     def _reload_license(self):
         """重新读取授权状态并刷新标题按钮文字。"""
-        self.lic_ok, self.lic_info = load_saved_license(config_dir(self.cfg))
+        self.lic_ok, self.lic_info = effective_license(config_dir(self.cfg))
         # 找到顶部授权按钮并更新文字
         for child in self.findChildren(QPushButton):
             t = child.text()
@@ -435,26 +435,15 @@ class MainWindow(QMainWindow):
         for tool_id, userdata_dir in list(self.running_tools.items()):
             tool = self.registry.get(tool_id)
             name = tool.get("name", tool_id)
-            # 冻结归档属于付费增值功能（星耀及以上）
-            freeze_ok = self.lic_ok and has_feature(self.lic_info.get("rank", 0), "freeze")
-            if not freeze_ok:
-                ret_freeze = QMessageBox.question(
-                    self, "冻结归档需授权",
-                    f"工具「{name}」本次运行已结束。\n\n"
-                    "「退出冻结归档」属于付费增值功能（星耀 VIP 及以上），当前未解锁。\n"
-                    "是否前往官网付费页了解详情？",
-                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-                if ret_freeze == QMessageBox.Yes:
-                    webbrowser.open(PAY_URL)
-            else:
-                ret = QMessageBox.question(
-                    self, "退出处理",
-                    f"工具「{name}」本次运行已结束。\n是否将其用户数据冻结压缩到归档目录？",
-                    QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
-                if ret == QMessageBox.Yes:
-                    zip_path = freeze_userdata(tool_id, userdata_dir, archive_dir)
-                    if zip_path:
-                        QMessageBox.information(self, "冻结完成", f"用户数据已归档：\n{zip_path}")
+            # 退出冻结归档：免费功能，所有用户可用
+            ret = QMessageBox.question(
+                self, "退出处理",
+                f"工具「{name}」本次运行已结束。\n是否将其用户数据冻结压缩到归档目录？",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+            if ret == QMessageBox.Yes:
+                zip_path = freeze_userdata(tool_id, userdata_dir, archive_dir)
+                if zip_path:
+                    QMessageBox.information(self, "冻结完成", f"用户数据已归档：\n{zip_path}")
 
             ret2 = QMessageBox.question(
                 self, "退出处理",
