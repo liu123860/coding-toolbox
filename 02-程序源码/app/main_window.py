@@ -5,7 +5,7 @@ import sys
 import webbrowser
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QTabWidget, QTableWidget,
     QTableWidgetItem, QPushButton, QHBoxLayout, QLabel, QMessageBox,
@@ -35,6 +35,14 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {VERSION}")
+        _ico_candidates = [
+            os.path.join(BASE_DIR, "toolbox.ico"),
+            os.path.join(BASE_DIR, "..", "03-资源文件", "toolbox.ico"),
+        ]
+        for _ico in _ico_candidates:
+            if os.path.isfile(_ico):
+                self.setWindowIcon(QIcon(_ico))
+                break
         self.resize(1060, 660)
 
         self.cfg = ConfigManager()

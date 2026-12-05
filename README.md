@@ -49,6 +49,7 @@
 - 未签名：SmartScreen 提示「未知发布者」属正常，选「更多信息 → 仍要运行」，可用 SHA256 校验完整性。
 - Windows 11 智能应用控制（SAC）：若安装或启动提示「应用程序控制策略已阻止此文件」或错误码 4551，需临时把智能应用控制改为「评估模式」或「关闭」，安装并首次启动完成后再调回「开启」。评估模式用过后通常无法再切回，部分新版系统支持随时开关，请以 Windows 实际可选项为准。**完整图文步骤见官网教程页** [`05-官网/sac-guide.html`](05-官网/sac-guide.html)（线上：https://coding-toolbox.app.workbuddy.host/sac-guide.html?sharecode=KMF43KSXC3 ）。
 - 默认目录：安装时会自动创建 `toolbox/`、`toolbox/downloads/`、`toolbox/archives/`；即使目录被删除，软件启动时也会自动补齐，无需手动创建。
+- 应用图标：`03-资源文件/toolbox.ico`（16/24/32/48/64/96/128/256 多尺寸真 ICO），已用于 exe、安装/卸载程序、开始菜单与桌面快捷方式、窗口标题栏/任务栏；官网 favicon 同款。
 
 ## 从源码运行
 

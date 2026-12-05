@@ -24,6 +24,9 @@ VersionInfoDescription=计算机人员专业工具箱安装程序（开发人员
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=(C) 2026 ToolboxAlpha
+; 安装包与卸载程序图标（真 ICO，含 16/24/32/48/64/96/128/256 多尺寸）
+SetupIconFile=..\03-资源文件\toolbox.ico
+UninstallDisplayIcon={app}\toolbox.ico
 
 ; ---- 架构声明：仅 x64（关键！缺省会装进 Program Files (x86)）----
 ArchitecturesAllowed=x64compatible
@@ -62,14 +65,16 @@ Name: "{app}\toolbox\archives"; Flags: uninsneveruninstall
 [Files]
 ; 主程序（PyInstaller onedir 产物：ToolboxApp.exe + _internal\）
 Source: "..\02-程序源码\dist\ToolboxApp\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 应用图标文件（供快捷方式与窗口图标加载）
+Source: "..\03-资源文件\toolbox.ico"; DestDir: "{app}"; Flags: ignoreversion
 ; 内置工具（已解压展开的真实目录结构，装完即可用）
 Source: "..\03-资源文件\builtin-payload\*"; DestDir: "{app}\builtin"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; ---- 快捷方式 ----
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\toolbox.ico"
 Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\toolbox.ico"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked

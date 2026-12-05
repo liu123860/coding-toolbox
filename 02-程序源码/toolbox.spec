@@ -57,6 +57,7 @@ exe = EXE(
     strip=False,
     upx=False,            # 关键：禁用 UPX，避免杀软误报
     console=False,        # GUI 程序，不显示控制台
+    icon="../03-资源文件/toolbox.ico",  # 应用图标（真 ICO，多尺寸）
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
