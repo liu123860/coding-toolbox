@@ -4,7 +4,7 @@ import subprocess
 import sys
 import webbrowser
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, QThread, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QTabWidget, QTableWidget,
@@ -20,6 +20,7 @@ from core.paths import bundle_dir
 from core.registry import ToolRegistry
 from core.updater import fetch_remote_manifest, diff_manifests
 from core.license import effective_license, has_feature
+from core.launcher import launch_tool, _friendly_error
 from app.settings_dialog import SettingsDialog, config_dir, PAY_URL
 
 logger = get_logger(__name__)
@@ -29,6 +30,23 @@ VERSION = "Beta v0.3"
 APP_NAME = "计算机人员专业工具箱神器"
 # 视为「可直接下载的文件」的扩展名；其余 download_url 视为网页，用浏览器打开
 FILE_EXT = (".exe", ".zip", ".msi", ".7z", ".rar", ".tar.gz", ".dmg", ".pkg")
+
+
+class LicenseCheckWorker(QThread):
+    """后台查询云端授权，不阻塞主窗口显示。"""
+    done = Signal(bool, dict)
+
+    def __init__(self, cfg_dir, parent=None):
+        super().__init__(parent)
+        self.cfg_dir = cfg_dir
+
+    def run(self):
+        try:
+            from core.license import effective_license
+            ok, info = effective_license(self.cfg_dir)
+        except Exception:
+            ok, info = False, {}
+        self.done.emit(ok, info)
 
 
 class MainWindow(QMainWindow):
@@ -50,12 +68,28 @@ class MainWindow(QMainWindow):
         self.downloads = {}       # tool_id -> DownloadWorker
         self.running_tools = {}   # tool_id -> userdata_dir
 
-        # 授权状态：付费增值功能为「批量操作」和「冻结归档」，核心功能始终免费
-        self.lic_ok, self.lic_info = effective_license(config_dir(self.cfg))
+        # 授权状态先用本地快速判定，窗口先显示；联网批准放到后台线程，
+        # 避免启动时同步联网（最多 8 秒）卡住窗口出现。
+        from core.license import load_saved_license
+        self.lic_ok, self.lic_info = load_saved_license(config_dir(self.cfg))
+        self._license_worker = None
 
         self._build_ui()
         self._startup_check()
         self._refresh_tables()
+        self._start_license_check()
+
+    def _start_license_check(self):
+        """后台联网检测授权，完成后静默刷新界面（后台启动、再弹窗口）。"""
+        self._license_worker = LicenseCheckWorker(config_dir(self.cfg), self)
+        self._license_worker.done.connect(self._on_license_checked)
+        self._license_worker.start()
+
+    def _on_license_checked(self, ok, info):
+        changed = (ok != self.lic_ok) or (info != self.lic_info)
+        self.lic_ok, self.lic_info = ok, info
+        if changed:
+            self._reload_license()
 
     # ---------- UI ----------
     def _build_ui(self):
@@ -268,56 +302,66 @@ class MainWindow(QMainWindow):
         if not os.path.exists(exe):
             if not quiet:
                 QMessageBox.warning(self, "工具缺失",
-                                    f"{tool['name']} 未找到主程序：\n{exe}")
+                                    f"{tool['name']} 未找到主程序，请检查安装目录或重新安装工具箱。")
             else:
                 logger.warning("工具缺失：%s", tool["name"])
             return False
         userdata_dir = os.path.join(self.cfg.get("install_dir", ""), "userdata", tool["id"])
         os.makedirs(userdata_dir, exist_ok=True)
-        try:
-            subprocess.Popen([exe], cwd=os.path.dirname(exe))
+        ok, msg = launch_tool(exe, workdir=userdata_dir,
+                              console=bool(tool.get("console", False)),
+                              title=tool.get("name", ""))
+        if ok:
             self.running_tools[tool["id"]] = userdata_dir
-            logger.info("已启动工具：%s", tool["name"])
-            return True
-        except OSError as exc:
+            logger.info("已启动工具：%s（%s）", tool["name"], msg)
             if not quiet:
-                QMessageBox.critical(self, "启动失败", str(exc))
-            else:
-                logger.error("启动失败：%s - %s", tool["name"], exc)
-            return False
+                QMessageBox.information(self, "已启动", f"「{tool['name']}」{msg}")
+        else:
+            if not quiet:
+                QMessageBox.critical(self, "启动失败", f"「{tool['name']}」{msg}")
+            logger.error("启动失败：%s - %s", tool["name"], msg)
+        return ok
 
     def _handle_download_tool(self, tool, quiet=False):
-        """返回 'launched' | 'download' | 'link' | 'busy' | 'error'。"""
+        """返回 'launched' | 'download' | 'busy' | 'link' | 'error'。"""
         local = self._downloaded_exe(tool)
         if local:
-            try:
-                subprocess.Popen([local], cwd=os.path.dirname(local))
-                self.running_tools[tool["id"]] = os.path.join(
-                    self.cfg.get("install_dir", ""), "userdata", tool["id"])
-                os.makedirs(self.running_tools[tool["id"]], exist_ok=True)
-                logger.info("已启动已下载工具：%s", tool["name"])
-                return "launched"
-            except OSError as exc:
+            userdata_dir = os.path.join(
+                self.cfg.get("install_dir", ""), "userdata", tool["id"])
+            os.makedirs(userdata_dir, exist_ok=True)
+            ok, msg = launch_tool(local, workdir=userdata_dir,
+                                  console=bool(tool.get("console", False)),
+                                  title=tool.get("name", ""))
+            if ok:
+                self.running_tools[tool["id"]] = userdata_dir
+                logger.info("已启动已下载工具：%s（%s）", tool["name"], msg)
                 if not quiet:
-                    QMessageBox.critical(self, "启动失败", str(exc))
-                logger.error("启动失败：%s - %s", tool["name"], exc)
-                return "error"
+                    QMessageBox.information(self, "已启动", f"「{tool['name']}」{msg}")
+                return "launched"
+            if not quiet:
+                QMessageBox.critical(self, "启动失败", f"「{tool['name']}」{msg}")
+            logger.error("启动失败：%s - %s", tool["name"], msg)
+            return "error"
 
         url = tool.get("download_url") or tool.get("website")
+        if not url:
+            if not quiet:
+                QMessageBox.warning(self, "暂无下载地址",
+                                    f"「{tool['name']}」暂未提供可直接下载的文件，请在后续版本更新后再试。")
+            return "error"
         if tool["id"] in self.downloads:
             if not quiet:
                 QMessageBox.information(self, "提示", f"{tool['name']} 正在下载中。")
             return "busy"
+        # 直接下载到指定目录；不再打开官网页面。非直链地址给出中文提示。
         is_file = url.lower().split("?")[0].endswith(FILE_EXT)
         if not is_file:
-            # 下载页/在线服务：打开官网，并告知应保存到的目录
-            dest = os.path.join(self.cfg.get("download_dir", ""), tool["id"])
-            QDesktopServices.openUrl(QUrl(url))
             if not quiet:
                 QMessageBox.information(
-                    self, "请从官方下载",
-                    f"「{tool['name']}」需从官网获取安装文件。\n已为你打开官方页面。\n\n"
-                    f"请下载程序后，将其放入以下目录以便工具箱统一管理：\n{dest}")
+                    self, "暂无直链",
+                    f"「{tool['name']}」目前只有官方主页，没有可直接下载的文件。\n"
+                    f"可先在设置中指定下载目录，后续版本会补充直链。")
+            logger.warning("工具无直链，未打开官网：%s", tool["name"])
             return "link"
         self._start_download(tool, url)
         return "download"
@@ -335,7 +379,7 @@ class MainWindow(QMainWindow):
         worker.start()
 
     def _download_done(self, tool, path):
-        # 若下载的是压缩包，尝试自动解压到同目录
+        # 若下载的是压缩包，尝试自动解压到同目录，保证下载后可直接使用
         if path.lower().endswith((".zip", ".7z", ".rar")):
             self._extract_archive(path, os.path.dirname(path))
         self.downloads.pop(tool["id"], None)
@@ -346,6 +390,9 @@ class MainWindow(QMainWindow):
         if not remain:
             self.progress.setValue(100)
         logger.info("下载完成：%s -> %s", tool["name"], path)
+        QMessageBox.information(
+            self, "下载完成",
+            f"「{tool['name']}」已下载到指定目录，可直接启动使用。\n\n{path}")
 
     def _extract_archive(self, archive, dest):
         try:
@@ -366,11 +413,12 @@ class MainWindow(QMainWindow):
     def _download_failed(self, tool, err):
         self.downloads.pop(tool["id"], None)
         remain = len(self.downloads)
+        err_cn = _friendly_error(Exception(err))
         self.dl_label.setText(
-            f"下载失败：{tool['name']} - {err}" + (f"（仍有 {remain} 个任务进行中）" if remain else ""))
+            f"下载失败：{tool['name']} - {err_cn}" + (f"（仍有 {remain} 个任务进行中）" if remain else ""))
         logger.warning("下载失败：%s - %s", tool["name"], err)
         if not remain:
-            QMessageBox.warning(self, "下载失败", f"{tool['name']} 下载失败：\n{err}")
+            QMessageBox.warning(self, "下载失败", f"{tool['name']} 下载失败：\n{err_cn}")
 
     def _open_download_dir(self):
         dest = self.cfg.get("download_dir", "")
@@ -425,7 +473,7 @@ class MainWindow(QMainWindow):
             logger.info("更新检查完成：+%d ~%d -%d",
                         len(diff['added']), len(diff['updated']), len(diff['removed']))
         except Exception as exc:  # noqa: BLE001
-            QMessageBox.warning(self, "更新检查失败", f"无法连接更新源，已使用本地清单。\n{exc}")
+            QMessageBox.warning(self, "更新检查失败", "无法连接更新源，已使用本地清单。请检查网络后重试。")
             logger.warning("更新检查失败：%s", exc)
 
     # ---------- 退出处理 ----------

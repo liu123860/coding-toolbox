@@ -2,7 +2,7 @@
   "version": "0.3.0",
   "updated": "2026-11-19",
   "builtin_count": 30,
-  "total_count": 130,
+  "total_count": 131,
   "tiers": [
     30,
     50,
@@ -36,7 +36,7 @@
       "license": "PSF",
       "source": "builtin",
       "builtin_path": "builtin/Python/python.exe",
-      "download_url": "",
+      "download_url": "https://www.python.org/ftp/python/3.13.12/python-3.13.12-amd64.exe",
       "website": "https://www.python.org",
       "tier": 2
     },
@@ -470,7 +470,7 @@
       "license": "MIT",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://nodejs.org/dist/",
+      "download_url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip",
       "website": "https://nodejs.org",
       "tier": 33
     },
@@ -554,7 +554,7 @@
       "license": "GPL+CE",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://adoptium.net/temurin/releases/",
+      "download_url": "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse",
       "website": "https://adoptium.net",
       "tier": 39
     },
@@ -568,7 +568,7 @@
       "license": "BSD-3",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://go.dev/dl/",
+      "download_url": "https://go.dev/dl/go1.25.4.windows-amd64.zip",
       "website": "https://go.dev",
       "tier": 40
     },
@@ -582,7 +582,7 @@
       "license": "MIT/Apache",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://rustup.rs/",
+      "download_url": "https://static.rust-lang.org/dist/rustup-init.exe",
       "website": "https://www.rust-lang.org",
       "tier": 41
     },
@@ -666,7 +666,7 @@
       "license": "MIT",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://www.lua.org/download.html",
+      "download_url": "https://github.com/lua/lua/archive/refs/tags/v5.4.7.zip",
       "website": "https://www.lua.org",
       "tier": 47
     },
@@ -750,7 +750,7 @@
       "license": "GPL/MIT",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://www.mingw-w64.org/downloads/",
+      "download_url": "https://sourceforge.net/projects/tdm-gcc/files/latest/download",
       "website": "https://www.mingw-w64.org",
       "tier": 53
     },
@@ -764,7 +764,7 @@
       "license": "Apache-2.0",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://releases.llvm.org/download.html",
+      "download_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-20.1.8/LLVM-20.1.8-win64.exe",
       "website": "https://llvm.org",
       "tier": 54
     },
@@ -792,7 +792,7 @@
       "license": "Apache-2.0",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://github.com/ninja-build/ninja/releases",
+      "download_url": "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip",
       "website": "https://ninja-build.org",
       "tier": 56
     },
@@ -974,7 +974,7 @@
       "license": "GPL-2",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://sourceforge.net/projects/dev-cpp/files/Binaries/",
+      "download_url": "https://sourceforge.net/projects/dev-cpp/files/latest/download",
       "website": "https://sourceforge.net/projects/dev-cpp/",
       "tier": 69
     },
@@ -1240,7 +1240,7 @@
       "license": "curl License",
       "source": "download",
       "builtin_path": "",
-      "download_url": "https://curl.se/windows/",
+      "download_url": "https://curl.se/windows/dl-8.15.0_1/curl-8.15.0_1-win64-mingw.zip",
       "website": "https://curl.se",
       "tier": 88
     },
@@ -1831,6 +1831,20 @@
       "download_url": "https://github.com/wez/wezterm/releases",
       "website": "https://wezfurlong.org/wezterm/",
       "tier": 130
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript (Node.js)",
+      "category": "编程语言",
+      "description": "JavaScript 运行环境 Node.js 便携版（解压即用）",
+      "version": "26.14.0",
+      "size": "~30MB",
+      "license": "MIT",
+      "source": "download",
+      "builtin_path": "",
+      "download_url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip",
+      "website": "https://nodejs.org",
+      "tier": 34
     }
   ]
 }

@@ -432,19 +432,42 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
 (function(){
   // 云端公开配置（publishableKey 本身不含权限，服务端按来源校验）
+  // 不依赖外部 CDN：直接 fetch 调用云端 RPC，避免 SDK 加载失败导致申请/后台不可用。
   var CLOUD_ENDPOINT = "https://coding-toolbox.app.workbuddy.host";
   var CLOUD_PK = "wbpk_UN1wrzczmKoQKQ3LlRmSyJ_z6IVdlogFgfQK1fTCBv0LkUmtQd6g7SQ";
-  var cloud = null;
-  if (window.WorkBuddyCloud && WorkBuddyCloud.createWorkBuddyCloud) {
-    cloud = WorkBuddyCloud.createWorkBuddyCloud({
-      endpoint: CLOUD_ENDPOINT,
-      publishableKey: CLOUD_PK,
-    });
+  var CLOUD_RPC_PATH = "/.cloud/database/rest/rpc/";
+
+  // 统一的云端 RPC 调用：返回 {data, error}，网络异常也转成中文错误。
+  async function cloudRpc(name, params){
+    try {
+      var resp = await fetch(CLOUD_ENDPOINT + CLOUD_RPC_PATH + name, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-wb-webapp-access-key": CLOUD_PK
+        },
+        body: JSON.stringify(params || {}),
+        cache: "no-store"
+      });
+      var text = await resp.text();
+      var body;
+      try { body = JSON.parse(text); } catch(e){ body = text; }
+      if (!resp.ok) {
+        return { data: null, error: { message: "云端返回异常（代码 " + resp.status + "），请稍后重试。" } };
+      }
+      if (body && typeof body === "object" && !Array.isArray(body) && "error" in body) {
+        return { data: null, error: { message: String(body.error && body.error.message || "云端请求失败，请稍后重试。") } };
+      }
+      return { data: body, error: null };
+    } catch(e){
+      return { data: null, error: { message: "无法连接云端服务，请检查网络后重试。" } };
+    }
   }
+  // 兼容原有 cloud.database.rpc(... ) 调用写法；始终可用，不再依赖 SDK 加载。
+  var cloud = { database: { rpc: function(name, params){ return cloudRpc(name, params); } } };
   var adminCred = null; // {email, password} 仅存内存，不写死在页面里
 
   function setMsg(id, text, ok){
@@ -475,7 +498,7 @@
         setMsg("payMsg", "申请已提交。请扫描右侧收款码付款，付款后等待管理员核对批准。", true);
         document.getElementById("pay").scrollIntoView({behavior:"smooth", block:"start"});
       }
-    } catch(e){ setMsg("payMsg", "提交出错：" + e.message, false); }
+    } catch(e){ setMsg("payMsg", "提交出错：网络连接异常，请检查网络后重试。", false); }
     finally { btn.disabled = false; }
   };
 
@@ -499,7 +522,7 @@
       } else {
         setMsg("adminMsg", "邮箱或密码错误。", false);
       }
-    } catch(e){ setMsg("adminMsg", "登录出错：" + e.message, false); }
+    } catch(e){ setMsg("adminMsg", "登录出错：网络连接异常，请检查网络后重试。", false); }
     finally { btn.disabled = false; }
   };
 
@@ -511,7 +534,7 @@
       var r = await cloud.database.rpc("admin_search", {
         p_email: adminCred.email, p_password: adminCred.password, p_keyword: keyword || ""
       });
-      if(r.error){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">'+esc(r.error.message||"加载失败")+'</td></tr>'; return; }
+      if(r.error){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">'+esc(r.error.message||"加载失败，请稍后重试。")+'</td></tr>'; return; }
       var rows = r.data || [];
       if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">暂无记录</td></tr>'; return; }
       tbody.innerHTML = rows.map(function(x){
@@ -533,7 +556,7 @@
       tbody.querySelectorAll("button[data-act]").forEach(function(b){
         b.onclick = function(){ setStatus(b.getAttribute("data-id"), b.getAttribute("data-act")); };
       });
-    } catch(e){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">'+esc(e.message)+'</td></tr>'; }
+    } catch(e){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">网络连接异常，请检查网络后重试。</td></tr>'; }
   }
 
   async function setStatus(id, act){
@@ -547,7 +570,7 @@
       });
       if(r.error){ setMsg("adminOpMsg", "操作失败：" + (r.error.message||"请重试"), false); }
       else { setMsg("adminOpMsg", act==="approve" ? "已批准，用户下次启动将联网开通；若软件已打开请重启软件重新联网检测。" : "已撤销批准。", true); loadAdmin(document.getElementById("aKeyword").value.trim()); }
-    } catch(e){ setMsg("adminOpMsg", "操作出错：" + e.message, false); }
+    } catch(e){ setMsg("adminOpMsg", "操作出错：网络连接异常，请检查网络后重试。", false); }
   }
 
   document.getElementById("btnAdminSearch").onclick = function(){ loadAdmin(document.getElementById("aKeyword").value.trim()); };
