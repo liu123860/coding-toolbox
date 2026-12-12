@@ -1,14 +1,9 @@
-"""商业授权验证（离线验签，纯标准库，无任何第三方依赖）。
+"""VIP 授权判断（联网批准为主，离线验签仅作内部回退，纯标准库）。
 
-设计原则：
-- 只内置 RSA 公钥 (n, e)，可公开；私钥由发布者离线保管，绝不随软件分发。
-- 激活码 = base64url(payload) + "." + base64url(sig)，payload 为 JSON：
-    {"tier": "bronze|silver|diamond", "exp": "YYYY-MM-DD", "mid": "<机器码哈希>", "nonce": "..."}
-- sig 为发布者用 RSA-2048 私钥对 payload 字节的 SHA256 摘要签名（PKCS#1 v1.5）。
-- 本地验证：pow(int(sig), e, n) 还原编码摘要，与 payload 的 SHA256 比对。
-- 机器码绑定：激活码与本机机器码必须一致，防止一码多机传播。
-
-付费功能（商业授权）范围见 COMMERCIAL.md；核心功能始终免费可用。
+等级体系只有两级：普通（未付费，默认）与 VIP（付费）。
+界面已取消激活码入口，统一走「官网自助申请 → 管理员批准 → 软件联网检测」。
+本文件保留的 RSA 验签与 load_saved_license 仅供极端离线场景内部回退，界面不暴露。
+核心功能始终免费；VIP 专属功能见 FEATURE_MIN_RANK。
 """
 import base64
 import hashlib
@@ -23,15 +18,55 @@ except ImportError:
     from public_key import N, E
 
 
-# 授权等级 -> 可解锁的最高档位
-TIER_RANK = {"free": 0, "bronze": 1, "silver": 2, "diamond": 3}
-TIER_LABEL = {"bronze": "青铜 VIP", "silver": "星耀 VIP", "diamond": "钻石 VIP"}
-# 付费增值功能 -> 所需最低等级 rank
-FEATURE_MIN_RANK = {
-    "batch": 1,     # 批量操作（多选同时启动/下载）：青铜及以上（唯一付费增值功能）
-    # 退出冻结归档已改为免费功能，不再需要授权
+# 授权等级只有两级：普通（未付费，默认）与 VIP（付费）
+# 兼容旧云端数据：bronze/silver/diamond 一律视为 VIP，不再出现分级称谓。
+TIER_RANK = {
+    "free": 0,
+    "normal": 0,
+    "vip": 1,
+    "bronze": 1, "silver": 1, "diamond": 1,  # 旧数据兼容，界面不展示
 }
-FEATURE_LABEL = {"batch": "批量操作"}
+TIER_LABEL = {"free": "普通", "normal": "普通", "vip": "VIP"}
+LEGACY_TIERS = ("bronze", "silver", "diamond")
+
+# VIP 专属功能（至少 10 项）。普通用户可用基础功能，VIP 解锁以下全部。
+FEATURE_MIN_RANK = {
+    "batch": 1,          # 1. 多选批量操作
+    "clean_frozen": 1,   # 2. 一键清理冻结数据（删除某工具的用户数据/归档）
+    "uninstall_tool": 1, # 3. 卸载已安装工具（恢复为未安装）
+    "pin_tool": 1,       # 4. 置顶常用工具（自定义排序）
+    "priority_dl": 1,    # 5. 优先下载（更高并发/插队）
+    "unlimited_archive": 1,  # 6. 冻结归档不限数量
+    "update_all": 1,     # 7. 一键更新所有工具
+    "launch_args": 1,    # 8. 自定义启动参数
+    "config_export": 1,  # 9. 配置导入导出
+    "stats": 1,          # 10. 使用统计面板（启动次数/时长）
+    "custom_sandbox": 1, # 11. 自定义沙箱环境变量
+    "auto_freeze": 1,    # 12. 退出自动冻结归档
+}
+FEATURE_LABEL = {
+    "batch": "多选批量操作",
+    "clean_frozen": "一键清理冻结数据",
+    "uninstall_tool": "卸载已安装工具",
+    "pin_tool": "置顶常用工具",
+    "priority_dl": "优先下载",
+    "unlimited_archive": "归档不限量",
+    "update_all": "一键更新全部",
+    "launch_args": "自定义启动参数",
+    "config_export": "配置导入导出",
+    "stats": "使用统计面板",
+    "custom_sandbox": "自定义沙箱变量",
+    "auto_freeze": "退出自动冻结",
+}
+VIP_FEATURES = tuple(FEATURE_MIN_RANK.keys())  # 共 12 项
+
+
+def normalize_tier(tier):
+    """把任意等级归一化为 vip / free 两级，供界面显示与权限判断。"""
+    t = str(tier or "free").lower()
+    if t in TIER_RANK and TIER_RANK[t] >= 1:
+        return "vip"
+    return "free"
 
 
 def has_feature(rank, feature):
@@ -112,11 +147,12 @@ def verify_license(code, expected_mid=None):
     check_mid = expected_mid if expected_mid is not None else machine_id()
     if mid and mid != check_mid:
         return False, {"reason": "激活码与本机不匹配（机器码不一致）"}
+    norm = normalize_tier(tier)
     return True, {
-        "tier": tier,
-        "label": TIER_LABEL.get(tier, tier),
+        "tier": norm,
+        "label": TIER_LABEL[norm],
         "exp": exp or "永久",
-        "rank": TIER_RANK[tier],
+        "rank": TIER_RANK[norm],
     }
 
 
@@ -172,13 +208,14 @@ def check_cloud_license(mid=None):
         if isinstance(rows, list) and rows:
             row = rows[0]
             status = str(row.get("status", "")).lower()
-            tier = row.get("tier", "bronze")
+            tier = row.get("tier", "vip")
             if status == "approved" and tier in TIER_RANK:
+                norm = normalize_tier(tier)
                 return True, {
-                    "tier": tier,
-                    "label": TIER_LABEL.get(tier, tier) + "（联网批准）",
+                    "tier": norm,
+                    "label": TIER_LABEL[norm] + "（联网批准）",
                     "exp": "云端批准",
-                    "rank": TIER_RANK[tier],
+                    "rank": TIER_RANK[norm],
                     "source": "cloud",
                 }
         return False, {"reason": "云端未批准或申请待审核"}

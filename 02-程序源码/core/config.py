@@ -11,13 +11,17 @@ DEFAULT_CONFIG: Dict = {
     "download_dir": "",         # 软件/插件临时下载目录（默认：程序目录内）
     "archive_dir": "",          # 用户数据冻结归档目录（默认：程序目录内）
     "concurrency": 3,           # 下载并发数
-    "tier": 130,                # 内置应用数量：30/50/60/80/100/130，默认全量展示（含100个可下载）
-    "manifest_url": "",         # 工具清单更新源（自有服务器 JSON）
+    "tier": 15,                 # 显示数量档位（非已安装数）：15 常用 / 30 / 50 / 80 / 100 / 130 全部
+    "manifest_url": "",         # 工具清单更新源（留空则用内置默认源）
     "log_level": "INFO",
+    "sandbox_env": "",          # VIP 自定义沙箱环境变量（每行 KEY=VALUE）
+    "vip_rank": 0,              # 本次会话 VIP 状态（联网刷新后写 1）
 }
 
 DIR_KEYS = ("install_dir", "download_dir", "archive_dir")
-TIER_OPTIONS = (30, 50, 60, 80, 100, 130)
+# 档位只控制「显示数量」；130 = 全部工具。默认 15 = 常用工具（开箱即用）。
+TIER_OPTIONS = (15, 30, 50, 80, 100, 130)
+DEFAULT_TIER = 15
 
 
 def default_install_root() -> str:
@@ -60,9 +64,9 @@ class ConfigManager:
                     os.makedirs(path, exist_ok=True)
                 except OSError:
                     pass
-        # 内置应用数量校验：非法值回落到 130（默认展示全部工具）
+        # 显示数量档位校验：非法值回落到 15（常用工具）
         if self.config.get("tier") not in TIER_OPTIONS:
-            self.config["tier"] = 130
+            self.config["tier"] = DEFAULT_TIER
 
     def save(self):
         os.makedirs(os.path.dirname(self.config_path), exist_ok=True)

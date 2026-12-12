@@ -41,11 +41,38 @@ def _is_windows() -> bool:
     return os.name == "nt"
 
 
-def _subprocess_kwargs(cwd: str, console: bool, stdin_keep: bool = False) -> dict:
+def _build_env(extra_env: str = "") -> dict:
+    """构造环境变量：系统环境 + 沙箱常用变量 + VIP 自定义变量。"""
+    env = os.environ.copy()
+    # 沙箱里补齐常见用户变量，避免工具因缺变量而无法运行
+    try:
+        home = os.path.expanduser("~")
+        env.setdefault("USERPROFILE", home)
+        env.setdefault("HOME", home)
+        env.setdefault("APPDATA", os.path.join(home, "AppData", "Roaming"))
+        env.setdefault("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
+        env.setdefault("TEMP", os.path.join(home, "AppData", "Local", "Temp"))
+        env.setdefault("TMP", env["TEMP"])
+        env.setdefault("SystemRoot", os.environ.get("SystemRoot", r"C:\Windows"))
+    except Exception:  # noqa: BLE001
+        pass
+    # VIP 自定义沙箱变量：每行 KEY=VALUE
+    for line in (extra_env or "").splitlines():
+        line = line.strip()
+        if line and "=" in line and not line.startswith("#"):
+            k, _, v = line.partition("=")
+            k, v = k.strip(), v.strip()
+            if k:
+                env[k] = v
+    return env
+
+
+def _subprocess_kwargs(cwd: str, console: bool, stdin_keep: bool = False,
+                       extra_env: str = "") -> dict:
     """构造安全的 Popen 参数，避免 --noconsole 下的句柄无效问题。"""
     kwargs = {
         "cwd": cwd or None,
-        "env": os.environ.copy(),
+        "env": _build_env(extra_env),
         "close_fds": True,
     }
     if _is_windows():
@@ -74,12 +101,40 @@ def _needs_console(exe: str, force_console: bool = False) -> bool:
         return False
     if any(h.lower() in low for h in CLI_HINTS):
         return True
-    # 默认：无法判断时按 GUI 直接启动，避免误弹黑窗；命令行工具已覆盖在白名单。
+    # 关键修复：无法判断时，检查 exe 是否带图形界面（PE 子系统）。
+    # 命令行程序在 GUI 主程序下静默启动会秒退、用户看不到任何窗口。
+    # 用 PE 头 Subsystem 判断：2 = GUI，3 = 控制台。
+    if _pe_subsystem(exe) == 3:
+        return True
     return False
 
 
+def _pe_subsystem(path: str):
+    """读取 PE 可执行文件的 Subsystem 字段：2=GUI，3=控制台，None=无法确定。"""
+    try:
+        with open(path, "rb") as f:
+            data = f.read(0x400)
+        if data[:2] != b"MZ":
+            return None
+        e_lfanew = int.from_bytes(data[0x3C:0x40], "little")
+        if e_lfanew + 24 > len(data):
+            with open(path, "rb") as f:
+                f.seek(e_lfanew)
+                data = f.read(24)
+            e_lfanew = 0
+        if data[e_lfanew:e_lfanew + 4] != b"PE\x00\x00":
+            return None
+        # OptionalHeader 中 Subsystem 偏移：PE头(4)+COFF(20)+Optional 的 68 字节处
+        off = e_lfanew + 4 + 20 + 68
+        if off + 2 <= len(data):
+            return int.from_bytes(data[off:off + 2], "little")
+    except Exception:
+        return None
+    return None
+
+
 def launch_tool(exe: str, workdir: str = "", console: bool = False,
-                title: str = "") -> Tuple[bool, str]:
+                title: str = "", extra_env: str = "") -> Tuple[bool, str]:
     """启动单个工具。返回 (是否成功, 中文说明)。"""
     if not exe or not os.path.isfile(exe):
         return False, "未找到工具主程序，请检查安装目录或重新下载。"
@@ -98,7 +153,7 @@ def launch_tool(exe: str, workdir: str = "", console: bool = False,
             ' && cd /d "' + cwd + '" && "' + exe + '""'
         )
         try:
-            subprocess.Popen(cmdline, **_subprocess_kwargs(cwd, console=True))
+            subprocess.Popen(cmdline, **_subprocess_kwargs(cwd, console=True, extra_env=extra_env))
             logger.info("已在命令行窗口启动工具：%s（工作目录：%s）", exe, cwd)
             return True, "已在命令行窗口启动，可直接输入命令使用。"
         except OSError as exc:
@@ -107,7 +162,7 @@ def launch_tool(exe: str, workdir: str = "", console: bool = False,
             return False, msg
 
     try:
-        subprocess.Popen([exe], **_subprocess_kwargs(cwd, console=False))
+        subprocess.Popen([exe], **_subprocess_kwargs(cwd, console=False, extra_env=extra_env))
         logger.info("已启动图形工具：%s", exe)
         return True, "已启动。"
     except OSError as exc:

@@ -143,9 +143,12 @@ class MainWindow(QMainWindow):
         btn_folder.clicked.connect(self._open_download_dir)
         btn_site = QPushButton("打开官网")
         btn_site.clicked.connect(self._open_website)
+        btn_vip = QPushButton("VIP 功能面板")
+        btn_vip.clicked.connect(self._open_vip_panel)
         btns.addWidget(btn_launch)
         btns.addWidget(btn_folder)
         btns.addWidget(btn_site)
+        btns.addWidget(btn_vip)
         btns.addStretch(1)
         layout.addLayout(btns)
 
@@ -254,14 +257,14 @@ class MainWindow(QMainWindow):
         if not tools:
             QMessageBox.information(self, "提示", "请先在列表中选中工具（可 Ctrl/Shift 多选）。")
             return
-        # 批量操作（一次选中 2 个及以上）属于付费增值功能（青铜及以上）
+        # 批量操作（一次选中 2 个及以上）属于 VIP 功能
         batch_ok = self.lic_ok and has_feature(self.lic_info.get("rank", 0), "batch")
         if len(tools) > 1 and not batch_ok:
             ret = QMessageBox.question(
-                self, "批量操作需授权",
-                "免费版每次只能启动 / 下载 1 个工具。\n\n"
-                "「批量操作」（一次多选同时启动/下载）属于付费增值功能（青铜 VIP 及以上）。\n"
-                "是否前往官网付费页了解详情？",
+                self, "批量操作需 VIP",
+                "普通用户每次只能启动 / 下载 1 个工具。\n\n"
+                "「多选批量操作」是 VIP 专属功能之一（VIP 共 12 项专属功能）。\n"
+                "是否前往 VIP 授权中心了解详情？",
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if ret == QMessageBox.Yes:
                 webbrowser.open(PAY_URL)
@@ -310,7 +313,8 @@ class MainWindow(QMainWindow):
         os.makedirs(userdata_dir, exist_ok=True)
         ok, msg = launch_tool(exe, workdir=userdata_dir,
                               console=bool(tool.get("console", False)),
-                              title=tool.get("name", ""))
+                              title=tool.get("name", ""),
+                              extra_env=str(self.cfg.get("sandbox_env", "")))
         if ok:
             self.running_tools[tool["id"]] = userdata_dir
             logger.info("已启动工具：%s（%s）", tool["name"], msg)
@@ -331,7 +335,8 @@ class MainWindow(QMainWindow):
             os.makedirs(userdata_dir, exist_ok=True)
             ok, msg = launch_tool(local, workdir=userdata_dir,
                                   console=bool(tool.get("console", False)),
-                                  title=tool.get("name", ""))
+                                  title=tool.get("name", ""),
+                                  extra_env=str(self.cfg.get("sandbox_env", "")))
             if ok:
                 self.running_tools[tool["id"]] = userdata_dir
                 logger.info("已启动已下载工具：%s（%s）", tool["name"], msg)
@@ -353,16 +358,30 @@ class MainWindow(QMainWindow):
             if not quiet:
                 QMessageBox.information(self, "提示", f"{tool['name']} 正在下载中。")
             return "busy"
-        # 直接下载到指定目录；不再打开官网页面。非直链地址给出中文提示。
-        is_file = url.lower().split("?")[0].endswith(FILE_EXT)
+        # 直链判定：文件扩展名，或已知的重定向型下载地址（API 会返回真实文件）
+        lower = url.lower()
+        is_file = lower.split("?")[0].endswith(FILE_EXT) or any(
+            h in lower for h in (
+                "api.adoptium.net/v3/binary/", "sourceforge.net/projects/",
+                "win.rustup.rs", "github.com/", "/releases/download/",
+                "go.dev/dl/", "nodejs.org/dist/", "windows.php.net/downloads/releases/",
+            ))
         if not is_file:
+            # 无直链工具：明确说明，并由用户主动选择是否打开官网下载页。
+            # 不再"静默什么都不做"，也不再自动弹官网。
             if not quiet:
-                QMessageBox.information(
-                    self, "暂无直链",
-                    f"「{tool['name']}」目前只有官方主页，没有可直接下载的文件。\n"
-                    f"可先在设置中指定下载目录，后续版本会补充直链。")
-            logger.warning("工具无直链，未打开官网：%s", tool["name"])
-            return "link"
+                ret = QMessageBox.question(
+                    self, "需从官网获取",
+                    f"「{tool['name']}」暂无免安装的直链程序（官网不提供可直接下载的绿色版）。\n\n"
+                    f"是否现在打开它的官方下载页？下载后把程序放到：\n"
+                    f"{os.path.join(self.cfg.get('download_dir', ''), tool['id'])}\n\n"
+                    f"放好后它会自动出现在「已下载」列表并可启动。",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+                if ret == QMessageBox.Yes and tool.get("website"):
+                    QDesktopServices.openUrl(QUrl(tool["website"]))
+                    return "link"
+            logger.info("工具无直链，已提示用户：%s", tool["name"])
+            return "error" if quiet else "link"
         self._start_download(tool, url)
         return "download"
 
@@ -433,6 +452,63 @@ class MainWindow(QMainWindow):
                 if url:
                     QDesktopServices.openUrl(QUrl(url))
 
+    def _open_vip_panel(self):
+        """VIP 功能面板：列出全部 VIP 功能，VIP 可直接使用对应操作。"""
+        from PySide6.QtWidgets import QDialog, QListWidget, QListWidgetItem, QVBoxLayout, QPushButton
+        from core.license import VIP_FEATURES, FEATURE_LABEL, has_feature
+        rank = self.lic_info.get("rank", 0) if self.lic_ok else 0
+        dlg = QDialog(self)
+        dlg.setWindowTitle("VIP 功能面板（共 %d 项）" % len(VIP_FEATURES))
+        dlg.resize(520, 520)
+        lay = QVBoxLayout(dlg)
+        lst = QListWidget()
+        for i, f in enumerate(VIP_FEATURES, 1):
+            unlocked = has_feature(rank, f)
+            mark = "✅" if unlocked else "🔒"
+            lst.addItem(QListWidgetItem(f"{mark} {i:>2}. {FEATURE_LABEL[f]}"))
+        lay.addWidget(lst)
+        row = QHBoxLayout()
+        if not (self.lic_ok and rank >= 1):
+            b = QPushButton("前往 VIP 授权中心")
+            b.clicked.connect(lambda: (dlg.accept(), self._open_license()))
+            row.addWidget(b)
+        b2 = QPushButton("一键更新全部（VIP）")
+        b2.clicked.connect(lambda: self._vip_update_all(dlg))
+        row.addWidget(b2)
+        b3 = QPushButton("使用统计（VIP）")
+        b3.clicked.connect(lambda: self._vip_stats(dlg))
+        row.addWidget(b3)
+        lay.addLayout(row)
+        dlg.exec()
+
+    def _vip_update_all(self, dlg):
+        from core.license import has_feature
+        if not (self.lic_ok and has_feature(self.lic_info.get("rank", 0), "update_all")):
+            QMessageBox.information(dlg, "VIP 专属", "「一键更新全部」是 VIP 专属功能，请先开通 VIP。")
+            return
+        self._check_updates()
+
+    def _vip_stats(self, dlg):
+        from core.license import has_feature
+        if not (self.lic_ok and has_feature(self.lic_info.get("rank", 0), "stats")):
+            QMessageBox.information(dlg, "VIP 专属", "「使用统计面板」是 VIP 专属功能，请先开通 VIP。")
+            return
+        total_builtin = len([t for t in self.registry.tools if t.get("source") == "builtin"])
+        total_dl = len([t for t in self.registry.tools if t.get("source") == "download"])
+        dl_dir = self.cfg.get("download_dir", "")
+        installed = 0
+        if os.path.isdir(dl_dir):
+            installed = len([n for n in os.listdir(dl_dir)
+                             if os.path.isdir(os.path.join(dl_dir, n))])
+        launched = len(self.running_tools)
+        QMessageBox.information(
+            dlg, "使用统计",
+            f"工具总数：{total_builtin + total_dl} 个（内置 {total_builtin} / 可下载 {total_dl}）\n"
+            f"当前显示档位：{self.cfg.get('tier', 15)} 个\n"
+            f"已安装工具：{installed} 个\n"
+            f"本次运行工具：{launched} 个\n"
+            f"当前等级：{'VIP' if self.lic_ok else '普通'}")
+
     def _open_license(self):
         """打开授权管理，关闭后刷新授权状态和界面。"""
         from app.settings_dialog import LicenseDialog
@@ -463,17 +539,22 @@ class MainWindow(QMainWindow):
         try:
             remote = fetch_remote_manifest(self.cfg.get("manifest_url", ""))
             diff = diff_manifests(self.registry.tools, remote.get("tools", []))
+            source_note = "（在线清单）" if remote.get("_source") == "remote" else "（内置清单）"
+            note = remote.get("_note", "")
             msg = (
-                f"清单版本：{remote.get('version', '?')}（本地 {self.registry.manifest_version}）\n"
+                f"当前清单：{remote.get('version', '?')}（本地 {self.registry.manifest_version}）{source_note}\n"
                 f"新增工具：{len(diff['added'])} 个\n"
                 f"版本更新：{len(diff['updated'])} 个\n"
                 f"已下架：{len(diff['removed'])} 个"
+                + (f"\n\n{note}" if note else "")
             )
             QMessageBox.information(self, "更新检查", msg)
-            logger.info("更新检查完成：+%d ~%d -%d",
-                        len(diff['added']), len(diff['updated']), len(diff['removed']))
+            logger.info("更新检查完成：+%d ~%d -%d（%s）",
+                        len(diff['added']), len(diff['updated']), len(diff['removed']),
+                        remote.get("_source"))
         except Exception as exc:  # noqa: BLE001
-            QMessageBox.warning(self, "更新检查失败", "无法连接更新源，已使用本地清单。请检查网络后重试。")
+            QMessageBox.warning(self, "更新检查失败",
+                                "读取清单时出现问题，已使用内置清单。请稍后重试。")
             logger.warning("更新检查失败：%s", exc)
 
     # ---------- 退出处理 ----------

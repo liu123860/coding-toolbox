@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员后台 - 计算机人员专业工具箱神器</title>
+<style>
+  :root {
+    --primary:#1a5fb4; --primary-dark:#124a8f; --bg:#f6f8fb; --card:#fff;
+    --text:#24292f; --muted:#57606a; --border:#d0d7de; --green:#2da44e; --red:#c0392b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Microsoft YaHei",Segoe UI,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:22px; }
+  a { color:var(--primary); text-decoration:none; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:22px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  label { display:block; font-size:13.5px; font-weight:600; margin:14px 0 6px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:7px; font-size:14px; }
+  button { background:var(--primary); color:#fff; border:0; border-radius:7px; padding:9px 18px; font-size:14px; cursor:pointer; }
+  button:hover { background:var(--primary-dark); }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+  button.ghost { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+  .msg { margin-top:12px; font-size:13.5px; min-height:18px; }
+  .msg.ok { color:var(--green); } .msg.err { color:var(--red); }
+  .row { display:flex; gap:8px; align-items:center; margin:14px 0; flex-wrap:wrap; }
+  .row input { flex:1; min-width:200px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th,td { border:1px solid var(--border); padding:8px 6px; text-align:center; word-break:break-all; }
+  th { background:#f0f3f7; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:12px; color:#fff; }
+  .badge.approved { background:var(--green); } .badge.rejected { background:var(--red); } .badge.pending { background:#9aa4b2; }
+  .hide { display:none; }
+  .tip { font-size:12.5px; color:var(--muted); margin-top:16px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>管理员后台</h1>
+  <p class="sub">仅供管理员核对付款、批准 VIP 申请 ｜ <a href="index.html?sharecode=KMF43KSXC3#pay">← 返回官网付费页</a></p>
+  <div class="card">
+    <div id="loginBox">
+      <h3 style="margin:0 0 4px;">管理员登录</h3>
+      <label for="aAccount">邮箱 或 手机号</label>
+      <input id="aAccount" type="text" placeholder="邮箱 13075760118@163.com 或 手机号 13075760118" autocomplete="username">
+      <label for="aPass">密码</label>
+      <input id="aPass" type="password" placeholder="管理员密码" autocomplete="current-password">
+      <div style="margin-top:18px;"><button id="btnLogin" type="button">登录</button></div>
+      <div class="msg" id="loginMsg"></div>
+      <p class="tip">登录后可搜索付费申请、核对微信钱包付款记录并批准。账号支持邮箱或手机号。</p>
+    </div>
+    <div id="panel" class="hide">
+      <h3 style="margin:0 0 4px;">付费申请列表</h3>
+      <p class="tip" style="margin-top:4px;">按微信号 / 微信昵称 / 机器码搜索，核对微信钱包后批准 VIP。</p>
+      <div class="row">
+        <input id="aKeyword" type="text" placeholder="输入微信号 / 微信昵称 / 机器码搜索">
+        <button id="btnSearch" type="button">搜索</button>
+        <button id="btnRefresh" class="ghost" type="button">刷新全部</button>
+        <button id="btnLogout" class="ghost" type="button">退出</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>机器码</th><th>微信昵称</th><th>微信号</th><th>等级</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" style="color:#888;">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="msg" id="opMsg"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ENDPOINT = "https://coding-toolbox.app.workbuddy.host";
+  var KEY = "wbpk_UN1wrzczmKoQKQ3LlRmSyJ_z6IVdlogFgfQK1fTCBv0LkUmtQd6g7SQ";
+  var BASE = ENDPOINT + "/.cloud/database/rest/rpc/";
+  var cred = null;
+
+  function setMsg(id, text, ok){
+    var el=document.getElementById(id); el.textContent=text;
+    el.className="msg "+(ok?"ok":"err");
+  }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+  async function rpc(name, params){
+    try{
+      var resp=await fetch(BASE+name,{method:"POST",headers:{"Content-Type":"application/json","x-wb-webapp-access-key":KEY},body:JSON.stringify(params||{}),cache:"no-store"});
+      var text=await resp.text(), body;
+      try{body=JSON.parse(text);}catch(e){body=text;}
+      if(!resp.ok) return {data:null,error:{message:"云端异常（代码 "+resp.status+"），请稍后重试。"}};
+      if(body&&typeof body==="object"&&!Array.isArray(body)&&"error" in body)
+        return {data:null,error:{message:String(body.error&&body.error.message||"请求失败")}};
+      return {data:body,error:null};
+    }catch(e){ return {data:null,error:{message:"无法连接云端，请检查网络后重试。"}}; }
+  }
+
+  document.getElementById("btnLogin").onclick=async function(){
+    var account=document.getElementById("aAccount").value.trim();
+    var pass=document.getElementById("aPass").value.trim();
+    if(!account||!pass){ setMsg("loginMsg","请输入账号和密码。",false); return; }
+    var btn=this; btn.disabled=true; setMsg("loginMsg","正在验证…",true);
+    var r=await rpc("admin_login",{p_email:account,p_password:pass});
+    btn.disabled=false;
+    if(r.error){ setMsg("loginMsg","登录失败："+r.error.message,false); return; }
+    if(r.data===true){
+      cred={account:account,password:pass};
+      document.getElementById("loginBox").classList.add("hide");
+      document.getElementById("panel").classList.remove("hide");
+      setMsg("loginMsg","",true); load("");
+    }else{ setMsg("loginMsg","账号或密码错误。",false); }
+  };
+
+  async function load(keyword){
+    if(!cred) return;
+    var tbody=document.getElementById("rows");
+    tbody.innerHTML='<tr><td colspan="7" style="color:#888;">加载中…</td></tr>';
+    var r=await rpc("admin_search",{p_email:cred.account,p_password:cred.password,p_keyword:keyword||""});
+    if(r.error){ tbody.innerHTML='<tr><td colspan="7" style="color:#c0392b;">'+esc(r.error.message)+'</td></tr>'; return; }
+    var rows=r.data||[];
+    if(!rows.length){ tbody.innerHTML='<tr><td colspan="7" style="color:#888;">暂无记录</td></tr>'; return; }
+    tbody.innerHTML=rows.map(function(x){
+      var st=x.status||"pending";
+      var cls=st==="approved"?"approved":(st==="rejected"?"rejected":"pending");
+      var label=st==="approved"?"已批准":(st==="rejected"?"已拒绝":"待审核");
+      var op=st==="approved"
+        ? '<button class="ghost" data-act="reject" data-id="'+x.id+'">撤销</button>'
+        : '<button data-act="approve" data-id="'+x.id+'">批准</button>';
+      return '<tr>'+
+        '<td>'+esc(x.machine_code)+'</td><td>'+esc(x.wechat_name)+'</td><td>'+esc(x.wechat_id)+'</td>'+
+        '<td>'+esc(x.tier)+'</td><td><span class="badge '+cls+'">'+label+'</span></td>'+
+        '<td>'+esc((x.created_at||"").replace("T"," ").slice(0,16))+'</td><td>'+op+'</td></tr>';
+    }).join("");
+    tbody.querySelectorAll("button[data-act]").forEach(function(b){
+      b.onclick=function(){ setStatus(b.getAttribute("data-id"),b.getAttribute("data-act")); };
+    });
+  }
+
+  async function setStatus(id,act){
+    var st=act==="approve"?"approved":"rejected";
+    if(act==="reject"&&!confirm("确定撤销该申请的批准状态？")) return;
+    setMsg("opMsg","处理中…",true);
+    var r=await rpc("admin_approve",{p_email:cred.account,p_password:cred.password,p_id:Number(id),p_status:st});
+    if(r.error){ setMsg("opMsg","操作失败："+r.error.message,false); }
+    else{
+      setMsg("opMsg",act==="approve"?"已批准，用户下次启动或点「刷新 VIP 状态」即可联网开通。":"已撤销批准。",true);
+      load(document.getElementById("aKeyword").value.trim());
+    }
+  }
+
+  document.getElementById("btnSearch").onclick=function(){ load(document.getElementById("aKeyword").value.trim()); };
+  document.getElementById("btnRefresh").onclick=function(){ document.getElementById("aKeyword").value=""; load(""); };
+  document.getElementById("btnLogout").onclick=function(){
+    cred=null;
+    document.getElementById("panel").classList.add("hide");
+    document.getElementById("loginBox").classList.remove("hide");
+    document.getElementById("aPass").value="";
+  };
+})();
+</script>
+</body>
+</html>

@@ -195,6 +195,7 @@
       <a href="#tools">内置工具</a>
       <a href="#license">授权说明</a>
       <a href="#pay">付费开通</a>
+      <a href="#sponsor">捐助支持</a>
       <a href="#download">下载</a>
       <a href="#admin">管理员</a>
     </nav>
@@ -299,23 +300,34 @@
 
 <section id="license">
   <div class="container">
-    <h2>开源边界与商业授权</h2>
-    <p class="section-sub">核心永久免费开源；唯一付费增值功能为批量操作</p>
+    <h2>两级体系：普通 与 VIP</h2>
+    <p class="section-sub">普通用户永久免费开源；VIP 解锁 12 项专属功能</p>
     <div class="download-box" style="text-align:left;">
-      <h3>开源免费（MIT）</h3>
-      <p>130 个工具清单、30 内置 + 100 可下载、搜索 / 单选启动下载、档位切换、目录管理、更新检查、内置 Python、退出冻结归档、激活码验签模块。</p>
-      <h3 style="margin-top:20px;">付费增值（不开源，仅此一项）</h3>
+      <h3>普通（免费，默认）</h3>
+      <p>130 个工具清单、内置常用 15 个 + 可下载工具、搜索 / 单选启动下载、档位切换、目录管理、更新检查、内置 Python、退出冻结归档。核心能力全部免费。</p>
+      <h3 style="margin-top:20px;">VIP（付费，原价 18 元 / 活动价 13 元）</h3>
       <div class="table-wrap" style="margin-top:10px;">
         <table>
           <thead>
-            <tr><th>功能</th><th>解锁等级</th><th>说明</th></tr>
+            <tr><th>序号</th><th>VIP 专属功能</th><th>说明</th></tr>
           </thead>
           <tbody>
-            <tr><td>批量操作</td><td>青铜 VIP</td><td>多选（Ctrl / Shift）同时启动 / 下载多个工具</td></tr>
+            <tr><td>1</td><td>多选批量操作</td><td>Ctrl / Shift 多选同时启动 / 下载多个工具</td></tr>
+            <tr><td>2</td><td>一键清理冻结数据</td><td>删除指定工具的用户数据与冻结归档</td></tr>
+            <tr><td>3</td><td>卸载已安装工具</td><td>移除已安装工具，恢复为未安装状态</td></tr>
+            <tr><td>4</td><td>置顶常用工具</td><td>自定义常用工具置顶排序</td></tr>
+            <tr><td>5</td><td>优先下载</td><td>更高并发、下载插队优先处理</td></tr>
+            <tr><td>6</td><td>归档不限量</td><td>冻结归档不限数量、长期保留</td></tr>
+            <tr><td>7</td><td>一键更新全部</td><td>批量检查所有工具更新</td></tr>
+            <tr><td>8</td><td>自定义启动参数</td><td>为工具传入自定义命令行参数</td></tr>
+            <tr><td>9</td><td>配置导入导出</td><td>备份 / 迁移个人配置</td></tr>
+            <tr><td>10</td><td>使用统计面板</td><td>查看工具使用次数与统计</td></tr>
+            <tr><td>11</td><td>自定义沙箱变量</td><td>设置工具运行的用户环境变量</td></tr>
+            <tr><td>12</td><td>退出自动冻结</td><td>关闭工具时自动归档用户数据</td></tr>
           </tbody>
         </table>
       </div>
-      <p style="margin-top:16px;">退出冻结归档已免费开放。软件功能少而精，VIP 项目仅此一项；请按需决定是否开通。</p>
+      <p style="margin-top:16px;">价格：VIP 原价 <b>18 元</b>；双 11、双 12、节假日活动价 <b>13 元</b>。仅两级，无其他等级。请按需决定是否开通。</p>
     </div>
     <div class="notice">
       <b>开通流程（官网自助申请 + 联网自动开通）</b><br>
@@ -323,38 +335,45 @@
       2. 到下方<a href="#pay">付费开通</a>区填写机器码、微信昵称与微信号，页面会弹出收款码；<br>
       3. 微信扫码付款；<br>
       4. 管理员在官网后台核对你微信钱包的付款记录，确认后点「批准」；<br>
-      5. 软件每次启动会用本机机器码联网核对，检测到「已批准」即自动开通批量操作；<br>
-      6. 若管理员已批准但软件未显示已开通，请关闭并重新启动软件，让它重新联网检测授权状态。<br>
+      5. 软件启动时自动联网核对，检测到「已批准」即自动升级为 VIP；<br>
+      6. 也可打开软件「设置 → VIP 授权中心 → 立即刷新 VIP 状态」按钮手动联网开通；<br>
+      7. 若管理员已批准但软件未显示 VIP，请点该刷新按钮，或关闭并重新启动软件重新联网检测。<br>
       完整边界声明见仓库 <a href="https://github.com/liu123860/coding-toolbox/blob/main/COMMERCIAL.md" target="_blank" rel="noopener">COMMERCIAL.md</a>。
     </div>
     <div class="notice" style="background:#eef2f6;border-color:#d0d7de;color:#57606a;">
-      授权边界：联网批准用于增值功能开通，不是绝对防破解方案；机器码因硬件 / 系统变更可能变化，需重新提交申请；断网时软件会回退到本地已保存的激活码状态。
+      授权边界：联网批准用于 VIP 开通，不是绝对防破解方案；机器码因硬件 / 系统变更可能变化，需重新提交申请；软件界面已不含激活码入口，统一以联网批准为准。
     </div>
   </div>
 </section>
 
 <section id="pay">
   <div class="container">
-    <h2>付费开通</h2>
-    <p class="section-sub">唯一付费增值功能：批量操作 ｜ 付款后管理员核对批准，软件联网自动开通</p>
+    <h2>开通 VIP</h2>
+    <p class="section-sub">原价 18 元 ｜ 双11 / 双12 / 节假日活动价 13 元 ｜ 12 项 VIP 专属功能</p>
     <div class="pay-grid">
       <div class="form-card">
-        <h3 style="font-size:18px;margin-bottom:6px;">开通批量操作（青铜 VIP）</h3>
+        <h3 style="font-size:18px;margin-bottom:6px;">开通 VIP（活动价 13 元）</h3>
+        <p class="price-note" style="background:#fff4e5;border:1px solid #ffcc80;border-radius:6px;padding:10px 12px;margin-bottom:12px;color:#8a4b08;font-size:14px;">
+          💰 价格：原价 <b>18 元</b>，双 11 / 双 12 / 节假日活动价 <b>13 元</b>。付款后管理员核对批准，软件联网自动开通 VIP。
+        </p>
         <ol class="steps">
-          <li>在软件「设置 → 授权管理」复制本机机器码</li>
-          <li>在下方填写机器码、微信昵称和微信号，用于管理员核对付款人</li>
-          <li>扫码付款后，等待管理员核对批准（一般当日处理）</li>
-          <li>再次启动软件，联网检测到「已批准」即自动开通</li>
-          <li>若已批准但软件未显示开通，请重启软件让它重新联网检测</li>
+          <li>在软件「设置 → VIP 授权中心」复制本机机器码</li>
+          <li>在下方填写机器码、微信昵称和微信号 —— <b>这两项是管理员核对微信钱包付款记录的唯一依据</b>，请务必填写真实信息</li>
+          <li>扫码付款 13 元（活动价），付款后等待管理员核对批准（一般当日处理）</li>
+          <li>批准后在软件「VIP 授权中心」点「立即刷新 VIP 状态」联网开通，或重启软件自动检测</li>
+          <li>若已批准但软件未显示，点「立即刷新 VIP 状态」或重启软件重新联网检测</li>
         </ol>
         <form id="payForm" onsubmit="return false;">
           <label for="fMachine">本机机器码</label>
           <input id="fMachine" type="text" maxlength="64" placeholder="软件设置里复制的机器码" required>
-          <label for="fWechatName">微信昵称</label>
-          <input id="fWechatName" type="text" maxlength="40" placeholder="你的微信显示昵称" required>
-          <label for="fWechatId">微信号</label>
-          <input id="fWechatId" type="text" maxlength="40" placeholder="你的微信号（管理员据此核对付款）" required>
+          <label for="fWechatName">微信昵称 <span style="color:#c0392b;font-size:12px;">（管理员据此核对付款，务必与付款微信一致）</span></label>
+          <input id="fWechatName" type="text" maxlength="40" placeholder="付款微信的显示昵称" required>
+          <label for="fWechatId">微信号 <span style="color:#c0392b;font-size:12px;">（管理员核对你是否已付款的唯一依据）</span></label>
+          <input id="fWechatId" type="text" maxlength="40" placeholder="付款微信的微信号" required>
           <div style="margin-top:20px;"><button class="btn-sm" id="btnPaySubmit" type="button">提交申请并显示收款码</button></div>
+          <p style="font-size:12.5px;color:#57606a;margin-top:14px;line-height:1.6;">
+            <b>为什么填写微信号和微信昵称？</b> 本站为人工核对付款：管理员登录后台后，需要在微信钱包的账单里按昵称 / 微信号找到你的那笔付款记录，确认无误后才批准开通 VIP。不填写或填写错误会导致无法核对、无法开通。
+          </p>
         </form>
         <div class="form-msg" id="payMsg"></div>
       </div>
@@ -367,37 +386,31 @@
   </div>
 </section>
 
+<section id="sponsor">
+  <div class="container">
+    <h2>捐助支持</h2>
+    <p class="section-sub">自愿捐助，无门槛、无需审核、不解锁任何功能 —— 纯粹支持作者继续维护</p>
+    <div class="download-box" style="text-align:left;">
+      <p style="font-size:15px;line-height:1.8;">
+        如果你觉得这个工具箱好用，可以自愿扫码捐助一杯咖啡钱。捐助<b>完全自愿</b>，<b>不需要填写任何信息</b>，<b>不需要审核</b>，也不会解锁任何功能（VIP 功能请通过上方付费页开通）。你的支持是我持续更新的动力，谢谢！
+      </p>
+      <div style="text-align:center;margin-top:18px;">
+        <img src="wechat-pay.jpg?sharecode=KMF43KSXC3" alt="微信捐助收款码" style="width:260px;max-width:80%;border:1px solid var(--color-border);border-radius:8px;">
+        <p style="color:var(--color-text-secondary);font-size:13px;margin-top:10px;">微信扫码捐助 · 金额随意 · 感谢支持</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="admin">
   <div class="container">
-    <h2>管理员后台</h2>
-    <p class="section-sub">仅供管理员核对付款、批准申请</p>
-    <div class="form-card" style="max-width:820px;margin:0 auto;">
-      <div id="adminLoginBox">
-        <h3 style="font-size:17px;margin-bottom:8px;">管理员登录</h3>
-        <label for="aEmail">邮箱</label>
-        <input id="aEmail" type="email" placeholder="管理员邮箱">
-        <label for="aPass">密码</label>
-        <input id="aPass" type="password" placeholder="管理员密码">
-        <div style="margin-top:18px;"><button class="btn-sm" id="btnAdminLogin" type="button">登录</button></div>
-        <div class="form-msg" id="adminMsg"></div>
-      </div>
-      <div id="adminPanel" style="display:none;">
-        <h3 style="font-size:17px;">付费申请列表</h3>
-        <p style="font-size:13px;color:var(--color-text-secondary);">可按微信号、微信昵称或机器码搜索，核对微信钱包后批准。</p>
-        <div class="admin-row">
-          <input id="aKeyword" type="text" placeholder="输入微信号 / 微信昵称 / 机器码搜索">
-          <button class="btn-sm" id="btnAdminSearch" type="button">搜索</button>
-          <button class="btn-sm ghost" id="btnAdminRefresh" type="button">刷新全部</button>
-          <button class="btn-sm ghost" id="btnAdminLogout" type="button">退出</button>
-        </div>
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>机器码</th><th>微信昵称</th><th>微信号</th><th>等级</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
-            <tbody id="adminRows"><tr><td colspan="7" style="text-align:center;color:#888;">加载中…</td></tr></tbody>
-          </table>
-        </div>
-        <div class="form-msg" id="adminOpMsg"></div>
-      </div>
+    <h2>管理员入口</h2>
+    <p class="section-sub">管理员后台已移至独立子网页，需登录核对付款并批准 VIP 申请</p>
+    <div class="download-box" style="text-align:center;padding:32px 20px;">
+      <p style="color:var(--color-text-secondary);font-size:15px;margin-bottom:18px;">
+        管理员请点击下方按钮进入后台登录页，使用邮箱或手机号 + 密码登录。
+      </p>
+      <a class="btn" href="admin.html?sharecode=KMF43KSXC3">进入管理员登录页 →</a>
     </div>
   </div>
 </section>
@@ -502,85 +515,6 @@
     finally { btn.disabled = false; }
   };
 
-  // 管理员登录 -> 云端校验密码
-  document.getElementById("btnAdminLogin").onclick = async function(){
-    var email = document.getElementById("aEmail").value.trim();
-    var pass = document.getElementById("aPass").value.trim();
-    if(!email || !pass){ setMsg("adminMsg", "请输入邮箱和密码。", false); return; }
-    if(!cloud){ setMsg("adminMsg", "云端服务未加载，请刷新页面重试。", false); return; }
-    var btn = this; btn.disabled = true;
-    setMsg("adminMsg", "正在验证…", true);
-    try {
-      var r = await cloud.database.rpc("admin_login", {p_email: email, p_password: pass});
-      if(r.error){ setMsg("adminMsg", "登录失败：" + (r.error.message||"请稍后重试"), false); }
-      else if(r.data === true){
-        adminCred = {email: email, password: pass};
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        setMsg("adminMsg", "", true);
-        loadAdmin("");
-      } else {
-        setMsg("adminMsg", "邮箱或密码错误。", false);
-      }
-    } catch(e){ setMsg("adminMsg", "登录出错：网络连接异常，请检查网络后重试。", false); }
-    finally { btn.disabled = false; }
-  };
-
-  async function loadAdmin(keyword){
-    if(!adminCred) return;
-    var tbody = document.getElementById("adminRows");
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">加载中…</td></tr>';
-    try {
-      var r = await cloud.database.rpc("admin_search", {
-        p_email: adminCred.email, p_password: adminCred.password, p_keyword: keyword || ""
-      });
-      if(r.error){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">'+esc(r.error.message||"加载失败，请稍后重试。")+'</td></tr>'; return; }
-      var rows = r.data || [];
-      if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">暂无记录</td></tr>'; return; }
-      tbody.innerHTML = rows.map(function(x){
-        var st = x.status||"pending";
-        var cls = st==="approved"?"approved":(st==="rejected"?"rejected":"pending");
-        var label = st==="approved"?"已批准":(st==="rejected"?"已拒绝":"待审核");
-        var op = st==="approved"
-          ? '<button class="btn-sm ghost" data-act="reject" data-id="'+x.id+'">撤销</button>'
-          : '<button class="btn-sm" data-act="approve" data-id="'+x.id+'">批准</button>';
-        return '<tr>'+
-          '<td>'+esc(x.machine_code)+'</td>'+
-          '<td>'+esc(x.wechat_name)+'</td>'+
-          '<td>'+esc(x.wechat_id)+'</td>'+
-          '<td>'+esc(x.tier)+'</td>'+
-          '<td><span class="badge-status '+cls+'">'+label+'</span></td>'+
-          '<td>'+esc((x.created_at||"").replace("T"," ").slice(0,16))+'</td>'+
-          '<td>'+op+'</td></tr>';
-      }).join("");
-      tbody.querySelectorAll("button[data-act]").forEach(function(b){
-        b.onclick = function(){ setStatus(b.getAttribute("data-id"), b.getAttribute("data-act")); };
-      });
-    } catch(e){ tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#c0392b;">网络连接异常，请检查网络后重试。</td></tr>'; }
-  }
-
-  async function setStatus(id, act){
-    var st = act==="approve" ? "approved" : "rejected";
-    if(act==="reject" && !confirm("确定撤销该申请的批准状态？")) return;
-    setMsg("adminOpMsg", "处理中…", true);
-    try {
-      var r = await cloud.database.rpc("admin_approve", {
-        p_email: adminCred.email, p_password: adminCred.password,
-        p_id: Number(id), p_status: st
-      });
-      if(r.error){ setMsg("adminOpMsg", "操作失败：" + (r.error.message||"请重试"), false); }
-      else { setMsg("adminOpMsg", act==="approve" ? "已批准，用户下次启动将联网开通；若软件已打开请重启软件重新联网检测。" : "已撤销批准。", true); loadAdmin(document.getElementById("aKeyword").value.trim()); }
-    } catch(e){ setMsg("adminOpMsg", "操作出错：网络连接异常，请检查网络后重试。", false); }
-  }
-
-  document.getElementById("btnAdminSearch").onclick = function(){ loadAdmin(document.getElementById("aKeyword").value.trim()); };
-  document.getElementById("btnAdminRefresh").onclick = function(){ document.getElementById("aKeyword").value=""; loadAdmin(""); };
-  document.getElementById("btnAdminLogout").onclick = function(){
-    adminCred = null;
-    document.getElementById("adminPanel").style.display = "none";
-    document.getElementById("adminLoginBox").style.display = "block";
-    document.getElementById("aPass").value = "";
-  };
 })();
 </script>
 </body>
