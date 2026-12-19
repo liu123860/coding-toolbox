@@ -43,6 +43,7 @@ FEATURE_MIN_RANK = {
     "stats": 1,          # 10. 使用统计面板（启动次数/时长）
     "custom_sandbox": 1, # 11. 自定义沙箱环境变量
     "auto_freeze": 1,    # 12. 退出自动冻结归档
+    "language_switch": 1, # 13. 中英文界面切换
 }
 FEATURE_LABEL = {
     "batch": "多选批量操作",
@@ -57,8 +58,9 @@ FEATURE_LABEL = {
     "stats": "使用统计面板",
     "custom_sandbox": "自定义沙箱变量",
     "auto_freeze": "退出自动冻结",
+    "language_switch": "中英文切换",
 }
-VIP_FEATURES = tuple(FEATURE_MIN_RANK.keys())  # 共 12 项
+VIP_FEATURES = tuple(FEATURE_MIN_RANK.keys())  # 共 13 项
 
 
 def normalize_tier(tier):

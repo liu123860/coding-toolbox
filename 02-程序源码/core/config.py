@@ -16,6 +16,7 @@ DEFAULT_CONFIG: Dict = {
     "log_level": "INFO",
     "sandbox_env": "",          # VIP 自定义沙箱环境变量（每行 KEY=VALUE）
     "vip_rank": 0,              # 本次会话 VIP 状态（联网刷新后写 1）
+    "language": "zh",           # 界面语言（VIP 功能）：zh 中文 / en 英文
 }
 
 DIR_KEYS = ("install_dir", "download_dir", "archive_dir")

@@ -21,6 +21,8 @@ from core.registry import ToolRegistry
 from core.updater import fetch_remote_manifest, diff_manifests
 from core.license import effective_license, has_feature
 from core.launcher import launch_tool, _friendly_error
+from core.i18n import (t, current_language, set_language, load_from_config,
+                       retranslate_all, LANG_ZH, LANG_EN)
 from app.settings_dialog import SettingsDialog, config_dir, PAY_URL
 
 logger = get_logger(__name__)
@@ -64,6 +66,8 @@ class MainWindow(QMainWindow):
         self.resize(1060, 660)
 
         self.cfg = ConfigManager()
+        load_from_config(self.cfg)  # 恢复用户界面语言偏好（VIP 功能）
+        self.setWindowTitle(t("main.title", ver=VERSION))  # 标题随持久化语言（英文模式下重启也生效）
         self.registry = ToolRegistry(os.path.join(BASE_DIR, "data", "tools.json"))
         self.downloads = {}       # tool_id -> DownloadWorker
         self.running_tools = {}   # tool_id -> userdata_dir
@@ -98,61 +102,112 @@ class MainWindow(QMainWindow):
 
         top = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("搜索工具名称 / 类别…（列表可 Ctrl/Shift 多选）")
         self.search.textChanged.connect(self._refresh_tables)
-        btn_settings = QPushButton("设置")
-        btn_settings.clicked.connect(self._open_settings)
-        btn_update = QPushButton("检查更新")
-        btn_update.clicked.connect(self._check_updates)
-        if self.lic_ok:
-            lic_text = "✅ " + self.lic_info.get("label", "已授权")
-        else:
-            lic_text = "🔓 免费版 · 升级"
-        btn_license = QPushButton(lic_text)
-        btn_license.clicked.connect(self._open_license)
-        top.addWidget(QLabel("搜索："))
+        self.btn_settings = QPushButton(t("main.btn.settings"))
+        self.btn_settings.clicked.connect(self._open_settings)
+        self.btn_update = QPushButton(t("main.btn.update"))
+        self.btn_update.clicked.connect(self._check_updates)
+        self.btn_license = QPushButton("")
+        self.btn_license.clicked.connect(self._open_license)
+        self.lbl_search = QLabel(t("main.search.label"))
+        self.btn_lang = QPushButton(t("main.btn.lang"))
+        self.btn_lang.setToolTip("中英文切换（VIP）")
+        self.btn_lang.clicked.connect(self._toggle_language)
+        top.addWidget(self.lbl_search)
         top.addWidget(self.search, 1)
-        top.addWidget(btn_license)
-        top.addWidget(btn_settings)
-        top.addWidget(btn_update)
+        top.addWidget(self.btn_license)
+        top.addWidget(self.btn_lang)
+        top.addWidget(self.btn_settings)
+        top.addWidget(self.btn_update)
         layout.addLayout(top)
 
         self.tabs = QTabWidget()
-        self.builtin_table = self._make_table(
-            ["名称", "类别", "版本", "许可", "状态", "说明"])
-        self.download_table = self._make_table(
-            ["名称", "类别", "版本", "许可", "状态", "说明"])
+        self._headers = [t("main.col.name"), t("main.col.category"),
+                         t("main.col.version"), t("main.col.license"),
+                         t("main.col.status"), t("main.col.desc")]
+        self.builtin_table = self._make_table(self._headers)
+        self.download_table = self._make_table(self._headers)
         self.download_tab = QWidget()
         dl_layout = QVBoxLayout(self.download_tab)
         self.progress = QProgressBar()
         self.progress.setValue(0)
-        self.dl_label = QLabel("暂无下载任务")
+        self.dl_label = QLabel(t("main.dl.empty"))
         dl_layout.addWidget(self.dl_label)
         dl_layout.addWidget(self.progress)
         dl_layout.addStretch(1)
 
-        self.tabs.addTab(self.builtin_table, "内置工具")
-        self.tabs.addTab(self.download_table, "可下载工具")
-        self.tabs.addTab(self.download_tab, "下载任务")
+        self.tabs.addTab(self.builtin_table, t("main.tab.builtin"))
+        self.tabs.addTab(self.download_table, t("main.tab.download"))
+        self.tabs.addTab(self.download_tab, t("main.tab.tasks"))
         layout.addWidget(self.tabs)
 
         btns = QHBoxLayout()
-        btn_launch = QPushButton("启动 / 下载选中工具（可多选）")
-        btn_launch.clicked.connect(self._launch_selected)
-        btn_folder = QPushButton("打开下载目录")
-        btn_folder.clicked.connect(self._open_download_dir)
-        btn_site = QPushButton("打开官网")
-        btn_site.clicked.connect(self._open_website)
-        btn_vip = QPushButton("VIP 功能面板")
-        btn_vip.clicked.connect(self._open_vip_panel)
-        btns.addWidget(btn_launch)
-        btns.addWidget(btn_folder)
-        btns.addWidget(btn_site)
-        btns.addWidget(btn_vip)
+        self.btn_launch = QPushButton(t("main.btn.launch"))
+        self.btn_launch.clicked.connect(self._launch_selected)
+        self.btn_folder = QPushButton(t("main.btn.folder"))
+        self.btn_folder.clicked.connect(self._open_download_dir)
+        self.btn_site = QPushButton(t("main.btn.site"))
+        self.btn_site.clicked.connect(self._open_website)
+        self.btn_vip = QPushButton(t("main.btn.vip"))
+        self.btn_vip.clicked.connect(self._open_vip_panel)
+        btns.addWidget(self.btn_launch)
+        btns.addWidget(self.btn_folder)
+        btns.addWidget(self.btn_site)
+        btns.addWidget(self.btn_vip)
         btns.addStretch(1)
         layout.addLayout(btns)
 
         self.setCentralWidget(central)
+        self._apply_license_button_text()
+
+    def _apply_license_button_text(self):
+        if self.lic_ok:
+            self.btn_license.setText("✅ " + self.lic_info.get("label", "已授权"))
+        else:
+            self.btn_license.setText(t("main.btn.license.free"))
+
+    def retranslate(self):
+        """切换语言后刷新主窗口全部可见文本（Qt 的 tr() 不会自动刷新已有控件）。"""
+        self.setWindowTitle(t("main.title", ver=VERSION))
+        self.lbl_search.setText(t("main.search.label"))
+        self.search.setPlaceholderText(t("main.search.ph"))
+        self.btn_settings.setText(t("main.btn.settings"))
+        self.btn_update.setText(t("main.btn.update"))
+        self.btn_lang.setText(t("main.btn.lang"))
+        self.btn_launch.setText(t("main.btn.launch"))
+        self.btn_folder.setText(t("main.btn.folder"))
+        self.btn_site.setText(t("main.btn.site"))
+        self.btn_vip.setText(t("main.btn.vip"))
+        self.tabs.setTabText(0, t("main.tab.builtin"))
+        self.tabs.setTabText(1, t("main.tab.download"))
+        self.tabs.setTabText(2, t("main.tab.tasks"))
+        self._headers = [t("main.col.name"), t("main.col.category"),
+                         t("main.col.version"), t("main.col.license"),
+                         t("main.col.status"), t("main.col.desc")]
+        self.builtin_table.setHorizontalHeaderLabels(self._headers)
+        self.download_table.setHorizontalHeaderLabels(self._headers)
+        self._apply_license_button_text()
+        self._refresh_tables()
+
+    def _toggle_language(self):
+        """中英文切换（VIP 专属）：即时刷新全部顶层窗口并持久化偏好。"""
+        rank = self.lic_info.get("rank", 0) if self.lic_ok else 0
+        if not (self.lic_ok and has_feature(rank, "language_switch")):
+            from PySide6.QtWidgets import QMessageBox
+            ret = QMessageBox.question(
+                self, t("vip.panel.exclusive"), t("vip.lang.locked"),
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if ret == QMessageBox.Yes:
+                webbrowser.open(PAY_URL)
+            return
+        new_lang = LANG_EN if current_language() == LANG_ZH else LANG_ZH
+        set_language(new_lang)
+        self.cfg.set("language", new_lang)
+        self.cfg.save()
+        retranslate_all()
+        from PySide6.QtWidgets import QMessageBox
+        label = "中文" if new_lang == LANG_ZH else "English"
+        QMessageBox.information(self, t("vip.lang.title"), t("vip.lang.body", lang=label))
 
     def _make_table(self, headers):
         table = QTableWidget()
@@ -187,11 +242,12 @@ class MainWindow(QMainWindow):
 
         def builtin_status(tool):
             exe = self.registry.builtin_executable(tool, self.cfg.get("install_dir", ""))
-            return "可用" if exe and os.path.exists(exe) else "未安装"
+            return t("st.ready") if exe and os.path.exists(exe) else t("st.notinstalled")
 
         def download_status(tool):
             local = self._downloaded_exe(tool)
-            return "已下载" if local else ("下载中" if tool["id"] in self.downloads else "未下载")
+            return t("st.downloaded") if local else (
+                t("st.downloading") if tool["id"] in self.downloads else t("st.notdownloaded"))
 
         self._fill_table(self.builtin_table, builtin, builtin_status)
         self._fill_table(self.download_table, download, download_status)
@@ -213,7 +269,7 @@ class MainWindow(QMainWindow):
             text = "\n\n".join(
                 f"• {p['path']}\n  原因：{p['reason']}\n  建议：{p['suggestion']}"
                 for p in problems)
-            QMessageBox.warning(self, "启动检查未通过", "以下目录存在问题：\n\n" + text)
+            QMessageBox.warning(self, t("msg.checkfail"), t("msg.checkfail.body") + "\n\n" + text)
         else:
             logger.info("启动目录检查全部通过")
 
@@ -255,16 +311,13 @@ class MainWindow(QMainWindow):
     def _launch_selected(self):
         tools = self._selected_tools()
         if not tools:
-            QMessageBox.information(self, "提示", "请先在列表中选中工具（可 Ctrl/Shift 多选）。")
+            QMessageBox.information(self, t("msg.tip"), t("msg.select_tool"))
             return
         # 批量操作（一次选中 2 个及以上）属于 VIP 功能
         batch_ok = self.lic_ok and has_feature(self.lic_info.get("rank", 0), "batch")
         if len(tools) > 1 and not batch_ok:
             ret = QMessageBox.question(
-                self, "批量操作需 VIP",
-                "普通用户每次只能启动 / 下载 1 个工具。\n\n"
-                "「多选批量操作」是 VIP 专属功能之一（VIP 共 12 项专属功能）。\n"
-                "是否前往 VIP 授权中心了解详情？",
+                self, t("msg.batch.title"), t("msg.batch.body"),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if ret == QMessageBox.Yes:
                 webbrowser.open(PAY_URL)
@@ -304,8 +357,8 @@ class MainWindow(QMainWindow):
         exe = self.registry.builtin_executable(tool, self.cfg.get("install_dir", ""))
         if not os.path.exists(exe):
             if not quiet:
-                QMessageBox.warning(self, "工具缺失",
-                                    f"{tool['name']} 未找到主程序，请检查安装目录或重新安装工具箱。")
+                QMessageBox.warning(self, t("msg.toolmissing"),
+                                    t("msg.toolmissing.body2", name=tool['name']))
             else:
                 logger.warning("工具缺失：%s", tool["name"])
             return False
@@ -319,10 +372,12 @@ class MainWindow(QMainWindow):
             self.running_tools[tool["id"]] = userdata_dir
             logger.info("已启动工具：%s（%s）", tool["name"], msg)
             if not quiet:
-                QMessageBox.information(self, "已启动", f"「{tool['name']}」{msg}")
+                QMessageBox.information(self, t("msg.started"),
+                                        t("msg.started.body", name=tool['name'], msg=msg))
         else:
             if not quiet:
-                QMessageBox.critical(self, "启动失败", f"「{tool['name']}」{msg}")
+                QMessageBox.critical(self, t("msg.startfail"),
+                                     t("msg.startfail.body", name=tool['name'], msg=msg))
             logger.error("启动失败：%s - %s", tool["name"], msg)
         return ok
 
@@ -341,22 +396,24 @@ class MainWindow(QMainWindow):
                 self.running_tools[tool["id"]] = userdata_dir
                 logger.info("已启动已下载工具：%s（%s）", tool["name"], msg)
                 if not quiet:
-                    QMessageBox.information(self, "已启动", f"「{tool['name']}」{msg}")
+                    QMessageBox.information(self, t("msg.started"),
+                                        t("msg.started.body", name=tool['name'], msg=msg))
                 return "launched"
             if not quiet:
-                QMessageBox.critical(self, "启动失败", f"「{tool['name']}」{msg}")
+                QMessageBox.critical(self, t("msg.startfail"),
+                                     t("msg.startfail.body", name=tool['name'], msg=msg))
             logger.error("启动失败：%s - %s", tool["name"], msg)
             return "error"
 
         url = tool.get("download_url") or tool.get("website")
         if not url:
             if not quiet:
-                QMessageBox.warning(self, "暂无下载地址",
-                                    f"「{tool['name']}」暂未提供可直接下载的文件，请在后续版本更新后再试。")
+                QMessageBox.warning(self, t("msg.nourl"),
+                                    t("msg.nourl.body", name=tool['name']))
             return "error"
         if tool["id"] in self.downloads:
             if not quiet:
-                QMessageBox.information(self, "提示", f"{tool['name']} 正在下载中。")
+                QMessageBox.information(self, t("msg.tip"), t("msg.busy.body", name=tool['name']))
             return "busy"
         # 直链判定：文件扩展名，或已知的重定向型下载地址（API 会返回真实文件）
         lower = url.lower()
@@ -455,27 +512,28 @@ class MainWindow(QMainWindow):
     def _open_vip_panel(self):
         """VIP 功能面板：列出全部 VIP 功能，VIP 可直接使用对应操作。"""
         from PySide6.QtWidgets import QDialog, QListWidget, QListWidgetItem, QVBoxLayout, QPushButton
-        from core.license import VIP_FEATURES, FEATURE_LABEL, has_feature
+        from core.license import VIP_FEATURES, has_feature
+        from core.i18n import feature_label
         rank = self.lic_info.get("rank", 0) if self.lic_ok else 0
         dlg = QDialog(self)
-        dlg.setWindowTitle("VIP 功能面板（共 %d 项）" % len(VIP_FEATURES))
+        dlg.setWindowTitle(t("vip.panel.title", n=len(VIP_FEATURES)))
         dlg.resize(520, 520)
         lay = QVBoxLayout(dlg)
         lst = QListWidget()
         for i, f in enumerate(VIP_FEATURES, 1):
             unlocked = has_feature(rank, f)
             mark = "✅" if unlocked else "🔒"
-            lst.addItem(QListWidgetItem(f"{mark} {i:>2}. {FEATURE_LABEL[f]}"))
+            lst.addItem(QListWidgetItem(f"{mark} {i:>2}. {feature_label(f)}"))
         lay.addWidget(lst)
         row = QHBoxLayout()
         if not (self.lic_ok and rank >= 1):
-            b = QPushButton("前往 VIP 授权中心")
+            b = QPushButton(t("vip.panel.goto"))
             b.clicked.connect(lambda: (dlg.accept(), self._open_license()))
             row.addWidget(b)
-        b2 = QPushButton("一键更新全部（VIP）")
+        b2 = QPushButton(t("vip.panel.updateall"))
         b2.clicked.connect(lambda: self._vip_update_all(dlg))
         row.addWidget(b2)
-        b3 = QPushButton("使用统计（VIP）")
+        b3 = QPushButton(t("vip.panel.stats"))
         b3.clicked.connect(lambda: self._vip_stats(dlg))
         row.addWidget(b3)
         lay.addLayout(row)
@@ -484,14 +542,16 @@ class MainWindow(QMainWindow):
     def _vip_update_all(self, dlg):
         from core.license import has_feature
         if not (self.lic_ok and has_feature(self.lic_info.get("rank", 0), "update_all")):
-            QMessageBox.information(dlg, "VIP 专属", "「一键更新全部」是 VIP 专属功能，请先开通 VIP。")
+            QMessageBox.information(dlg, t("vip.panel.exclusive"),
+                                    t("vip.panel.exclusive.body", name=t("vip.panel.updateall").split("（")[0]))
             return
         self._check_updates()
 
     def _vip_stats(self, dlg):
         from core.license import has_feature
         if not (self.lic_ok and has_feature(self.lic_info.get("rank", 0), "stats")):
-            QMessageBox.information(dlg, "VIP 专属", "「使用统计面板」是 VIP 专属功能，请先开通 VIP。")
+            QMessageBox.information(dlg, t("vip.panel.exclusive"),
+                                    t("vip.panel.exclusive.body", name=t("vip.panel.stats").split("（")[0]))
             return
         total_builtin = len([t for t in self.registry.tools if t.get("source") == "builtin"])
         total_dl = len([t for t in self.registry.tools if t.get("source") == "download"])
@@ -519,13 +579,7 @@ class MainWindow(QMainWindow):
     def _reload_license(self):
         """重新读取授权状态并刷新标题按钮文字。"""
         self.lic_ok, self.lic_info = effective_license(config_dir(self.cfg))
-        # 找到顶部授权按钮并更新文字
-        for child in self.findChildren(QPushButton):
-            t = child.text()
-            if "免费版" in t or "已授权" in t or "VIP" in t or t.startswith("✅"):
-                child.setText("✅ " + self.lic_info.get("label", "已授权") if self.lic_ok
-                              else "🔓 免费版 · 升级")
-                break
+        self._apply_license_button_text()
         self._refresh_tables()
 
     def _open_settings(self):

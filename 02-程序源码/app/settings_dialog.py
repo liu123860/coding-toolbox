@@ -15,6 +15,7 @@ from core.license import (
     machine_id, check_cloud_license, load_saved_license,
     TIER_LABEL, FEATURE_MIN_RANK, FEATURE_LABEL, has_feature, VIP_FEATURES,
 )
+from core.i18n import t, feature_label
 
 logger = get_logger(__name__)
 
@@ -98,7 +99,7 @@ class LicenseDialog(QDialog):
         for i, f in enumerate(VIP_FEATURES, 1):
             unlocked = has_feature(rank, f)
             mark = "✅" if unlocked else "🔒"
-            item = QListWidgetItem(f"{mark} {i:>2}. {FEATURE_LABEL[f]}")
+            item = QListWidgetItem(f"{mark} {i:>2}. {feature_label(f)}")
             if not unlocked:
                 item.setForeground(__import__("PySide6").QtGui.QColor("#888888"))
             self.feat_list.addItem(item)
@@ -270,20 +271,20 @@ class SettingsDialog(QDialog):
     def __init__(self, cfg: ConfigManager, parent=None):
         super().__init__(parent)
         self.cfg = cfg
-        self.setWindowTitle("设置中心")
+        self.setWindowTitle(t("set.title"))
         self.resize(600, 300)
 
         self.edits = {}
         form = QFormLayout()
 
         labels = {
-            "install_dir": "安装目录",
-            "download_dir": "临时下载目录",
-            "archive_dir": "用户数据冻结归档目录",
+            "install_dir": t("set.install_dir"),
+            "download_dir": t("set.download_dir"),
+            "archive_dir": t("set.archive_dir"),
         }
         for key in DIR_KEYS:
             edit = QLineEdit(self.cfg.get(key, ""))
-            btn = QPushButton("浏览…")
+            btn = QPushButton(t("set.browse"))
             btn.clicked.connect(lambda _=False, e=edit: self._browse(e))
             holder = QWidget()
             h = QHBoxLayout(holder)
@@ -301,29 +302,29 @@ class SettingsDialog(QDialog):
         cur_tier = int(self.cfg.get("tier", 15))
         idx = self.tier.findData(cur_tier)
         self.tier.setCurrentIndex(idx if idx >= 0 else 0)
-        form.addRow("列表显示数量", self.tier)
-        form.addRow("", QLabel("说明：仅控制列表显示数量，不代表已安装数量；15=常用工具，130=全部工具。"))
+        form.addRow(t("set.tier"), self.tier)
+        form.addRow("", QLabel(t("set.tier.note")))
 
         self.concurrency = QSpinBox()
         self.concurrency.setRange(1, 10)
         self.concurrency.setValue(int(self.cfg.get("concurrency", 3)))
-        form.addRow("下载并发数", self.concurrency)
+        form.addRow(t("set.concurrency"), self.concurrency)
 
         self.manifest = QLineEdit(self.cfg.get("manifest_url", ""))
-        form.addRow("更新源地址（留空用默认）", self.manifest)
+        form.addRow(t("set.manifest"), self.manifest)
 
         # VIP：自定义沙箱环境变量
         self.sandbox_env = QLineEdit(self.cfg.get("sandbox_env", ""))
-        self.sandbox_env.setPlaceholderText("每行 KEY=VALUE，如 TZ=Asia/Shanghai（VIP 功能）")
-        form.addRow("沙箱环境变量（VIP）", self.sandbox_env)
+        self.sandbox_env.setPlaceholderText(t("set.sandbox.ph"))
+        form.addRow(t("set.sandbox"), self.sandbox_env)
 
         # 授权管理入口
-        btn_license = QPushButton("VIP 授权中心（普通 / VIP 两级）")
+        btn_license = QPushButton(t("set.license"))
         btn_license.clicked.connect(self._open_license)
         form.addRow("", btn_license)
 
         # VIP 功能：工具与数据管理（普通用户也可点，但未开通会提示）
-        btn_manage = QPushButton("VIP 工具管理：移除已安装工具 / 清理冻结数据")
+        btn_manage = QPushButton(t("set.manage"))
         btn_manage.clicked.connect(self._open_manage)
         form.addRow("", btn_manage)
 
